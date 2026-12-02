@@ -164,6 +164,64 @@ ruleTester.run('prefer-ending-with-an-expect', rule, {
       `,
       options: [{ additionalTestBlockFunctions: ['each.test'] }],
     },
+    {
+      code: dedent`
+        it('loops over values', () => {
+          for (const value of [1, 2, 3]) {
+            expect(value).toBeDefined();
+          }
+        });
+      `,
+    },
+    {
+      code: dedent`
+        it('loops over values', function () {
+          for (let i = 0; i < 3; i++) {
+            expect(i).toBeDefined();
+          }
+        });
+      `,
+    },
+    {
+      code: dedent`
+        it('loops over keys', () => {
+          for (const key in values) {
+            expect(values[key]).toBeDefined();
+          }
+        });
+      `,
+    },
+    {
+      code: dedent`
+        it('loops until done', () => {
+          let i = 0;
+          while (i < 3) {
+            expect(i++).toBeDefined();
+          }
+        });
+      `,
+    },
+    {
+      code: dedent`
+        it('loops at least once', () => {
+          let i = 0;
+          do {
+            expect(i++).toBeDefined();
+          } while (i < 3);
+        });
+      `,
+    },
+    {
+      code: dedent`
+        it('nests loops', () => {
+          for (const x of [1, 2]) {
+            for (const y of [3, 4]) {
+              expect(x + y).toBeDefined();
+            }
+          }
+        });
+      `,
+    },
   ],
   invalid: [
     {
@@ -367,6 +425,43 @@ ruleTester.run('prefer-ending-with-an-expect', rule, {
         });
       `,
       parserOptions: { ecmaVersion: 2017 },
+      errors: [
+        {
+          messageId: 'mustEndWithExpect',
+          line: 1,
+          column: 1,
+          endLine: 1,
+          endColumn: 3,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        it('loops without asserting', () => {
+          for (const value of [1, 2, 3]) {
+            doSomething(value);
+          }
+        });
+      `,
+      errors: [
+        {
+          messageId: 'mustEndWithExpect',
+          line: 1,
+          column: 1,
+          endLine: 1,
+          endColumn: 3,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        it('loops and then does something', () => {
+          for (const value of [1, 2, 3]) {
+            expect(value).toBeDefined();
+            doSomething(value);
+          }
+        });
+      `,
       errors: [
         {
           messageId: 'mustEndWithExpect',

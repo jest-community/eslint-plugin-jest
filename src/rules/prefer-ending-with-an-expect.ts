@@ -42,13 +42,9 @@ function matchesAssertFunctionName(
 
 function getLastStatement(fn: FunctionExpression): TSESTree.Node | null {
   if (fn.body.type === AST_NODE_TYPES.BlockStatement) {
-    if (fn.body.body.length === 0) {
-      return null;
-    }
+    const lastStatement = getLastStatementInBlock(fn.body);
 
-    const lastStatement = fn.body.body[fn.body.body.length - 1];
-
-    if (lastStatement.type === AST_NODE_TYPES.ExpressionStatement) {
+    if (lastStatement?.type === AST_NODE_TYPES.ExpressionStatement) {
       return lastStatement.expression;
     }
 
@@ -56,6 +52,36 @@ function getLastStatement(fn: FunctionExpression): TSESTree.Node | null {
   }
 
   return fn.body;
+}
+
+/**
+ * Gets the last statement of a block, unwrapping iteration statements
+ * (e.g `for` loops) so that their body is taken into account
+ */
+function getLastStatementInBlock(
+  block: TSESTree.BlockStatement,
+): TSESTree.Statement | null {
+  if (block.body.length === 0) {
+    return null;
+  }
+
+  const statement = block.body[block.body.length - 1];
+
+  switch (statement.type) {
+    case AST_NODE_TYPES.ForStatement:
+    case AST_NODE_TYPES.ForInStatement:
+    case AST_NODE_TYPES.ForOfStatement:
+    case AST_NODE_TYPES.WhileStatement:
+    case AST_NODE_TYPES.DoWhileStatement:
+      if (statement.body.type === AST_NODE_TYPES.BlockStatement) {
+        return getLastStatementInBlock(statement.body) ?? statement;
+      }
+
+      return statement;
+
+    default:
+      return statement;
+  }
 }
 
 export default createRule<
