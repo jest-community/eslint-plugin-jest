@@ -1033,6 +1033,44 @@ ruleTester.run('valid-expect', rule, {
     {
       code: dedent`
         test("valid-expect", () => {
+          expect(Promise.resolve(2)).resolves.toBe(1);
+        });
+
+        test("valid-expect", () => {
+          expect(Promise.resolve(3)).resolves.toBe(1);
+        });
+      `,
+      output: dedent`
+        test("valid-expect", async () => {
+          await expect(Promise.resolve(2)).resolves.toBe(1);
+        });
+
+        test("valid-expect", async () => {
+          await expect(Promise.resolve(3)).resolves.toBe(1);
+        });
+      `,
+      errors: [
+        {
+          line: 2,
+          column: 3,
+          endLine: 2,
+          endColumn: 46,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+        {
+          line: 6,
+          column: 3,
+          endLine: 6,
+          endColumn: 46,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+      ],
+    },
+    {
+      code: dedent`
+        test("valid-expect", () => {
           const assertions = [
             expect(Promise.resolve(2)).toResolve(),
             expect(Promise.resolve(3)).toReject(),
