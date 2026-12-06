@@ -171,5 +171,19 @@ ruleTester.run('prefer-spy-on', rule, {
         },
       ],
     },
+    {
+      code: '(window as any).fetch = jest.fn()',
+      output: "jest.spyOn((window as any), 'fetch').mockImplementation()",
+      parser: require.resolve('@typescript-eslint/parser'),
+      errors: [
+        {
+          messageId: 'useJestSpyOn',
+          line: 1,
+          column: 1,
+          endLine: 1,
+          endColumn: 34,
+        },
+      ],
+    },
   ],
 });
