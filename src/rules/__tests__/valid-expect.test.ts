@@ -586,6 +586,128 @@ ruleTester.run('valid-expect', rule, {
         },
       ],
     },
+    {
+      code: dedent`
+        class Helpers {
+          static foo() {
+            expect(p).resolves.toBe(1);
+          }
+
+          ['computed']() {
+            expect(p).resolves.toBe(1);
+          }
+
+          *generated() {
+            expect(p).resolves.toBe(1);
+          }
+
+          *["computedGenerated"]() {
+            expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      output: dedent`
+        class Helpers {
+          static async foo() {
+            await expect(p).resolves.toBe(1);
+          }
+
+          async ['computed']() {
+            await expect(p).resolves.toBe(1);
+          }
+
+          async *generated() {
+            await expect(p).resolves.toBe(1);
+          }
+
+          async *["computedGenerated"]() {
+            await expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      parserOptions: { ecmaVersion: 2018 },
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 3,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 7,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 11,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 15,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        class Helpers {
+          constructor() {
+            expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 3,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        class Helpers {
+          constructor() {
+            expect(p).resolves.toBe(1);
+          }
+
+          foo() {
+            expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      output: dedent`
+        class Helpers {
+          constructor() {
+            expect(p).resolves.toBe(1);
+          }
+
+          async foo() {
+            await expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 3,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 7,
+        },
+      ],
+    },
     // expect().resolves.not
     {
       code: 'test("valid-expect", () => { expect(Promise.resolve(2)).resolves.not.toBeDefined(); });',
@@ -1216,6 +1338,36 @@ ruleTester.run('valid-expect', rule, {
         });
       `,
       errors: [{ endColumn: 35, column: 9, messageId: 'matcherNotFound' }],
+    },
+    {
+      code: dedent`
+        test("valid-expect", () => {
+          expect(Promise.resolve(2)).resolves.toBe(1);
+        });
+
+        expect(Promise.resolve(3)).resolves.toBe(1);
+      `,
+      output: dedent`
+        test("valid-expect", async () => {
+          await expect(Promise.resolve(2)).resolves.toBe(1);
+        });
+
+        expect(Promise.resolve(3)).resolves.toBe(1);
+      `,
+      errors: [
+        {
+          line: 2,
+          column: 3,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+        {
+          line: 5,
+          column: 1,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+      ],
     },
   ],
 });

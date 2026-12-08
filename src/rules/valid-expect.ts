@@ -62,21 +62,43 @@ const findFirstFunctionExpression = ({
   return isFunction(parent) ? parent : findFirstFunctionExpression(parent);
 };
 
-const getNormalizeFunctionExpression = (
-  functionExpression: FunctionExpression,
-):
-  | TSESTree.PropertyComputedName
-  | TSESTree.PropertyNonComputedName
-  | FunctionExpression => {
+const getAsyncInsertionPoint = (
+  fn: FunctionExpression,
+  sourceCode: TSESLint.SourceCode,
+): TSESTree.Node | TSESTree.Token | null => {
+  const { parent } = fn;
+
+  // constructors, getters and setters can't be async
   if (
-    functionExpression.parent.type === AST_NODE_TYPES.Property &&
-    functionExpression.parent.method &&
-    functionExpression.type === AST_NODE_TYPES.FunctionExpression
+    (parent.type === AST_NODE_TYPES.MethodDefinition &&
+      parent.kind !== 'method') ||
+    (parent.type === AST_NODE_TYPES.Property && parent.kind !== 'init')
   ) {
-    return functionExpression.parent;
+    return null;
   }
 
-  return functionExpression;
+  const isMethod =
+    parent.type === AST_NODE_TYPES.MethodDefinition ||
+    (parent.type === AST_NODE_TYPES.Property && parent.method);
+
+  if (!isMethod) {
+    return fn;
+  }
+
+  let token = sourceCode.getFirstToken(parent.key)!;
+
+  // `[` & `*`
+  if (parent.computed) {
+    do {
+      token = sourceCode.getTokenBefore(token)!;
+    } while (token.value !== '[');
+  }
+
+  if (fn.generator) {
+    token = sourceCode.getTokenBefore(token)!;
+  }
+
+  return token;
 };
 
 const getParentIfThenified = (node: TSESTree.Node): TSESTree.Node => {
@@ -391,24 +413,26 @@ export default createRule<[Options], MessageIds>({
             messageId,
             node,
             fix(fixer) {
+              const isLast = index === descriptors.length - 1;
               const functionExpression = findFirstFunctionExpression(node);
+              const asyncInsertionPoint =
+                functionExpression &&
+                getAsyncInsertionPoint(functionExpression, context.sourceCode);
 
-              if (!functionExpression) {
-                return null;
+              if (!asyncInsertionPoint) {
+                return isLast ? fixes : null;
               }
-              const targetFunction =
-                getNormalizeFunctionExpression(functionExpression);
 
-              // only check for an `async` fix on this function, as other
-              // functions in the file can need one too
               const foundAsyncFixer = fixes.some(
                 fix =>
                   fix.text === 'async ' &&
-                  fix.range[0] === targetFunction.range[0],
+                  fix.range[0] === asyncInsertionPoint.range[0],
               );
 
               if (!functionExpression.async && !foundAsyncFixer) {
-                fixes.push(fixer.insertTextBefore(targetFunction, 'async '));
+                fixes.push(
+                  fixer.insertTextBefore(asyncInsertionPoint, 'async '),
+                );
               }
 
               const returnStatement =
@@ -426,7 +450,7 @@ export default createRule<[Options], MessageIds>({
                 fixes.push(fixer.insertTextBefore(node, 'await '));
               }
 
-              return index === descriptors.length - 1 ? fixes : null;
+              return isLast ? fixes : null;
             },
           });
         });
