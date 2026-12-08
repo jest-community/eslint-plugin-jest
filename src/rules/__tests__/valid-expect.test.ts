@@ -573,6 +573,19 @@ ruleTester.run('valid-expect', rule, {
         },
       ],
     },
+    {
+      code: 'const helpers = { foo: function () { expect(p).resolves.toBe(1) } }',
+      output:
+        'const helpers = { foo: async function () { await expect(p).resolves.toBe(1) } }',
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 38,
+          line: 1,
+        },
+      ],
+    },
     // expect().resolves.not
     {
       code: 'test("valid-expect", () => { expect(Promise.resolve(2)).resolves.not.toBeDefined(); });',
