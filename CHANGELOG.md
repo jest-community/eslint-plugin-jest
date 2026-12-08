@@ -1,3 +1,11 @@
+## [29.17.4](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.3...v29.17.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **valid-expect:** add `async` to methods on classes correctly, and always apply as many fixes as possible ([#2066](https://github.com/jest-community/eslint-plugin-jest/issues/2066)) ([ac1ea0d](https://github.com/jest-community/eslint-plugin-jest/commit/ac1ea0d79dfa9854c4b17f1097d495ef7d09af46))
+* **valid-expect:** add `async` to methods on objects correctly ([#2065](https://github.com/jest-community/eslint-plugin-jest/issues/2065)) ([be736e1](https://github.com/jest-community/eslint-plugin-jest/commit/be736e18b1b5dbdc01d33ade8cb6debbae0cb1db))
+
 ## [29.17.3](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.2...v29.17.3) (2026-12-08)
 
 
