@@ -88,7 +88,13 @@ const getAsyncInsertionPoint = (
   let token = sourceCode.getFirstToken(parent.key)!;
 
   // `[` & `*`
-  if (parent.computed || fn.generator) {
+  if (parent.computed) {
+    do {
+      token = sourceCode.getTokenBefore(token)!;
+    } while (token.value !== '[');
+  }
+
+  if (fn.generator) {
     token = sourceCode.getTokenBefore(token)!;
   }
 

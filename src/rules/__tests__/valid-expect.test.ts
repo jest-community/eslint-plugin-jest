@@ -600,6 +600,10 @@ ruleTester.run('valid-expect', rule, {
           *generated() {
             expect(p).resolves.toBe(1);
           }
+
+          *["computedGenerated"]() {
+            expect(p).resolves.toBe(1);
+          }
         }
       `,
       output: dedent`
@@ -613,6 +617,10 @@ ruleTester.run('valid-expect', rule, {
           }
 
           async *generated() {
+            await expect(p).resolves.toBe(1);
+          }
+
+          async *["computedGenerated"]() {
             await expect(p).resolves.toBe(1);
           }
         }
@@ -636,6 +644,12 @@ ruleTester.run('valid-expect', rule, {
           data: { orReturned: ' or returned' },
           column: 5,
           line: 11,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 15,
         },
       ],
     },
