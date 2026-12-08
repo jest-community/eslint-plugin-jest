@@ -592,11 +592,89 @@ ruleTester.run('valid-expect', rule, {
           static foo() {
             expect(p).resolves.toBe(1);
           }
+
+          ['computed']() {
+            expect(p).resolves.toBe(1);
+          }
+
+          *generated() {
+            expect(p).resolves.toBe(1);
+          }
         }
       `,
       output: dedent`
         class Helpers {
           static async foo() {
+            await expect(p).resolves.toBe(1);
+          }
+
+          async ['computed']() {
+            await expect(p).resolves.toBe(1);
+          }
+
+          async *generated() {
+            await expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      parserOptions: { ecmaVersion: 2018 },
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 3,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 7,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 11,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        class Helpers {
+          constructor() {
+            expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 3,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        class Helpers {
+          constructor() {
+            expect(p).resolves.toBe(1);
+          }
+
+          foo() {
+            expect(p).resolves.toBe(1);
+          }
+        }
+      `,
+      output: dedent`
+        class Helpers {
+          constructor() {
+            expect(p).resolves.toBe(1);
+          }
+
+          async foo() {
             await expect(p).resolves.toBe(1);
           }
         }
@@ -607,6 +685,12 @@ ruleTester.run('valid-expect', rule, {
           data: { orReturned: ' or returned' },
           column: 5,
           line: 3,
+        },
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 5,
+          line: 7,
         },
       ],
     },

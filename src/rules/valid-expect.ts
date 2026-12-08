@@ -87,13 +87,8 @@ const getAsyncInsertionPoint = (
 
   let token = sourceCode.getFirstToken(parent.key)!;
 
-  // `[`
-  if (parent.computed) {
-    token = sourceCode.getTokenBefore(token)!;
-  }
-
-  // `*`
-  if (fn.generator) {
+  // `[` & `*`
+  if (parent.computed || fn.generator) {
     token = sourceCode.getTokenBefore(token)!;
   }
 
@@ -418,7 +413,7 @@ export default createRule<[Options], MessageIds>({
                 functionExpression &&
                 getAsyncInsertionPoint(functionExpression, context.sourceCode);
 
-              if (!functionExpression || !asyncInsertionPoint) {
+              if (!asyncInsertionPoint) {
                 return isLast ? fixes : null;
               }
 
