@@ -70,6 +70,7 @@ const getNormalizeFunctionExpression = (
   | FunctionExpression => {
   if (
     functionExpression.parent.type === AST_NODE_TYPES.Property &&
+    functionExpression.parent.method &&
     functionExpression.type === AST_NODE_TYPES.FunctionExpression
   ) {
     return functionExpression.parent;
