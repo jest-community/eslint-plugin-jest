@@ -1,3 +1,10 @@
+## [29.17.3](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.2...v29.17.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **valid-expect:** add `async` to each function that needs it ([#2064](https://github.com/jest-community/eslint-plugin-jest/issues/2064)) ([bfd5a1d](https://github.com/jest-community/eslint-plugin-jest/commit/bfd5a1d2a4ce44e14357aae6e7fdac27340e72c4))
+
 ## [29.17.2](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.1...v29.17.2) (2026-11-26)
 
 
