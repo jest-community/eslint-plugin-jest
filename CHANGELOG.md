@@ -1,3 +1,10 @@
+## [29.17.5](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.4...v29.17.5) (2026-12-11)
+
+
+### Bug Fixes
+
+* **no-unneeded-async-expect-function:** only report when using `resolves` or `rejects` ([#2068](https://github.com/jest-community/eslint-plugin-jest/issues/2068)) ([0dc73e0](https://github.com/jest-community/eslint-plugin-jest/commit/0dc73e07b1c43d5f3d9dfcbbe2055d28c56793c0))
+
 ## [29.17.4](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.3...v29.17.4) (2026-12-08)
 
 
