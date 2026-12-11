@@ -106,6 +106,13 @@ ruleTester.run('no-unneeded-async-expect-function', rule, {
         await expect(async() => [await Promise.reject(2)]).rejects.toThrow(2);
       })
     `,
+    dedent`
+      it('pass without resolves or rejects', async () => {
+        await expect(async () => {
+          await doSomethingAsync();
+        }).not.toThrow();
+      })
+    `,
   ],
   invalid: [
     {
@@ -248,6 +255,27 @@ ruleTester.run('no-unneeded-async-expect-function', rule, {
         it('should be fixed for async ref to expect', async () => {
           const a = async () => { await doSomethingAsync() };
           await expect(a()).rejects.toThrow();
+        })
+      `,
+      errors: [
+        {
+          endColumn: 4,
+          column: 16,
+          messageId: 'noAsyncWrapperForExpectedPromise',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        it('should be fixed for resolves', async () => {
+          await expect(async () => {
+            await doSomethingAsync();
+          }).resolves.not.toThrow();
+        })
+      `,
+      output: dedent`
+        it('should be fixed for resolves', async () => {
+          await expect(doSomethingAsync()).resolves.not.toThrow();
         })
       `,
       errors: [

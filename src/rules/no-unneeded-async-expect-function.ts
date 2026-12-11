@@ -1,5 +1,11 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { createRule, isFunction, parseJestFnCall } from './utils';
+import {
+  ModifierName,
+  createRule,
+  getAccessorValue,
+  isFunction,
+  parseJestFnCall,
+} from './utils';
 
 export default createRule({
   name: __filename,
@@ -39,6 +45,21 @@ export default createRule({
           !awaitNode.async ||
           awaitNode.body.type !== AST_NODE_TYPES.BlockStatement ||
           awaitNode.body.body.length !== 1
+        ) {
+          return;
+        }
+
+        // only `resolves` and `rejects` call the function and wait for its
+        // promise; other matchers such as `toThrow` are given the function
+        if (
+          !jestFnCall.modifiers.some(nod => {
+            const modifier = getAccessorValue(nod);
+
+            return (
+              modifier === ModifierName.resolves ||
+              modifier === ModifierName.rejects
+            );
+          })
         ) {
           return;
         }

@@ -14,7 +14,7 @@ excessively verbose and make the tests harder to read.
 ## Rule details
 
 This rule triggers a warning if `expect` is passed with an `async` function that
-has a single `await` call.
+has a single `await` call, and the assertion uses `resolves` or `rejects`.
 
 Examples of **incorrect** code for this rule
 
