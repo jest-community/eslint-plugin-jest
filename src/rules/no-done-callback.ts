@@ -132,7 +132,15 @@ export default createRule({
 
                 let argumentFix = fixer.replaceText(firstParam, '()');
 
-                if (
+                if (isJestEach) {
+                  const commaBeforeCallback =
+                    sourceCode.getTokenBefore(lastParam)!;
+
+                  argumentFix = fixer.removeRange([
+                    commaBeforeCallback.range[0],
+                    tokenAfterLastParam.range[0],
+                  ]);
+                } else if (
                   tokenBeforeFirstParam.value === '(' &&
                   tokenAfterLastParam.value === ')'
                 ) {
