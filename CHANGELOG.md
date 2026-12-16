@@ -1,3 +1,15 @@
+# [29.18.0](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.5...v29.18.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* **prefer-mock-promise-shorthand:** don't report mutable implementations ([#2071](https://github.com/jest-community/eslint-plugin-jest/issues/2071)) ([f3fd8fd](https://github.com/jest-community/eslint-plugin-jest/commit/f3fd8fd138ba8a8c76c70e22ea7a228fa9756657))
+
+
+### Features
+
+* **valid-mock-module-path:** support path aliases ([#2045](https://github.com/jest-community/eslint-plugin-jest/issues/2045)) ([5fa7595](https://github.com/jest-community/eslint-plugin-jest/commit/5fa7595b43dff29badef90e2211837c242622ab1))
+
 ## [29.17.5](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.4...v29.17.5) (2026-12-11)
 
 
