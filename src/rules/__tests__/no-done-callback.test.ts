@@ -470,6 +470,42 @@ ruleTester.run('no-done-callback', rule, {
       ],
     },
     {
+      code: 'test.each``("something", ({ a, b }, done) => { done(); })',
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 37,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'test.each``("something", ({ a, b }) => {return new Promise(done => { done(); })})',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'it.each``("something", ({ a, b }, done) => { done(); })',
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 35,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'it.each``("something", ({ a, b }) => {return new Promise(done => { done(); })})',
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: 'test.each``("something", ({ a, b }, done) => { expect(a).toBe(b); done(); })',
       errors: [
         {
