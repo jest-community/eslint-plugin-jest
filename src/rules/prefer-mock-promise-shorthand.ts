@@ -7,6 +7,7 @@ import {
   getNodeName,
   isFunction,
   isSupportedAccessor,
+  usesMutableIdentifier,
 } from './utils';
 
 const withOnce = (name: string, addOnce: boolean): string => {
@@ -114,12 +115,14 @@ export default createRule({
             return;
           }
 
-          report(
-            node.callee.property,
-            isOnce,
-            arg,
-            findSingleReturnArgumentNode(arg),
-          );
+          const returnNode = findSingleReturnArgumentNode(arg);
+
+          // check if we're using a non-constant variable
+          if (returnNode && usesMutableIdentifier(context, returnNode)) {
+            return;
+          }
+
+          report(node.callee.property, isOnce, arg, returnNode);
         }
       },
     };
