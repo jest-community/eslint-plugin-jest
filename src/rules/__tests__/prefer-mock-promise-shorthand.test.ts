@@ -59,6 +59,32 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
     `,
     'aVariable.mockImplementation(() => Promise.all([1, 2, 3]));',
     'aVariable.mockReturnValue(Promise.all([1, 2, 3]));',
+    dedent`
+      let currentX = 0;
+      jest.spyOn(X, getCount).mockImplementation(() => Promise.resolve(currentX));
+
+      // stuff happens
+
+      currentX++;
+
+      // more stuff happens
+    `,
+    dedent`
+      var currentX = 0;
+      jest.spyOn(X, getCount).mockImplementationOnce(() => {
+        return Promise.reject(currentX);
+      });
+    `,
+    dedent`
+      let value = 1;
+
+      aVariable.mockImplementation(() => Promise.resolve({ value }));
+    `,
+    dedent`
+      let value = 1;
+
+      aVariable.mockImplementation(() => Promise.resolve([0, value + 1]));
+    `,
   ],
 
   invalid: [
@@ -404,6 +430,42 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
           data: { replacement: 'mockRejectedValue' },
           column: 28,
           line: 1,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        const currentX = 0;
+        jest.spyOn(X, getCount).mockImplementation(() => Promise.resolve(currentX));
+      `,
+      output: dedent`
+        const currentX = 0;
+        jest.spyOn(X, getCount).mockResolvedValue(currentX);
+      `,
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+          column: 25,
+          line: 2,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        let currentX = 0;
+        jest.spyOn(X, getCount).mockReturnValue(Promise.resolve(currentX));
+      `,
+      output: dedent`
+        let currentX = 0;
+        jest.spyOn(X, getCount).mockResolvedValue(currentX);
+      `,
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+          column: 25,
+          line: 2,
         },
       ],
     },

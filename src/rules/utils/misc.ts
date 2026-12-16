@@ -238,3 +238,77 @@ export const findModuleName = (
 
   return null;
 };
+
+const isMutable = (
+  context: TSESLint.RuleContext<string, unknown[]>,
+  identifier: TSESTree.Identifier,
+): boolean => {
+  const scope = context.sourceCode.getScope(identifier);
+
+  return scope.through.some(v =>
+    v.resolved?.defs.some(
+      n => n.type === 'Variable' && n.parent.kind !== 'const',
+    ),
+  );
+};
+
+export const usesMutableIdentifier = (
+  context: TSESLint.RuleContext<string, unknown[]>,
+  node: TSESTree.Node,
+): boolean => {
+  switch (node.type) {
+    case AST_NODE_TYPES.Identifier:
+      return isMutable(context, node);
+    case AST_NODE_TYPES.ObjectExpression:
+      return node.properties.some(prop => usesMutableIdentifier(context, prop));
+    case AST_NODE_TYPES.Property:
+      if (node.computed && usesMutableIdentifier(context, node.key)) {
+        return true;
+      }
+
+      return usesMutableIdentifier(context, node.value);
+    case AST_NODE_TYPES.ArrayExpression:
+      return node.elements.some(el => el && usesMutableIdentifier(context, el));
+    case AST_NODE_TYPES.ChainExpression:
+      return usesMutableIdentifier(context, node.expression);
+    case AST_NODE_TYPES.SpreadElement:
+    case AST_NODE_TYPES.UnaryExpression:
+      return usesMutableIdentifier(context, node.argument);
+    case AST_NODE_TYPES.LogicalExpression:
+    case AST_NODE_TYPES.BinaryExpression:
+      return (
+        usesMutableIdentifier(context, node.left) ||
+        usesMutableIdentifier(context, node.right)
+      );
+    case AST_NODE_TYPES.MemberExpression:
+      if (node.computed && usesMutableIdentifier(context, node.property)) {
+        return true;
+      }
+
+      return (
+        node.object.type === AST_NODE_TYPES.CallExpression &&
+        usesMutableIdentifier(context, node.object)
+      );
+    case AST_NODE_TYPES.ConditionalExpression:
+      return (
+        usesMutableIdentifier(context, node.test) ||
+        usesMutableIdentifier(context, node.alternate) ||
+        usesMutableIdentifier(context, node.consequent)
+      );
+    case AST_NODE_TYPES.NewExpression:
+    case AST_NODE_TYPES.CallExpression:
+      return (
+        usesMutableIdentifier(context, node.callee) ||
+        node.arguments.some(arg => usesMutableIdentifier(context, arg))
+      );
+  }
+
+  // currently we assume a mutable identifier is not being used
+  // unless we can find one specifically, which is technically
+  // not safe but so far it has not seemed to cause issues.
+  //
+  // if it proves to be too troublesome, we should consider
+  // inverting this so we only report when we're completely
+  // sure it is safe
+  return false;
+};
