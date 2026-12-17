@@ -1,3 +1,10 @@
+## [29.18.1](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.0...v29.18.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **no-done-callback:** preserve tagged test.each row parameters ([#2072](https://github.com/jest-community/eslint-plugin-jest/issues/2072)) ([92c6706](https://github.com/jest-community/eslint-plugin-jest/commit/92c67068c10d3b3c2d99a6c7af04f4122809a1a2))
+
 # [29.18.0](https://github.com/jest-community/eslint-plugin-jest/compare/v29.17.5...v29.18.0) (2026-12-16)
 
 
