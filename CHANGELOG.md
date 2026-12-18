@@ -1,3 +1,10 @@
+## [29.18.2](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.1...v29.18.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **prefer-spy-on:** handle parenthesized object ([#2073](https://github.com/jest-community/eslint-plugin-jest/issues/2073)) ([1c9e88f](https://github.com/jest-community/eslint-plugin-jest/commit/1c9e88f081fcbf7e17b61027c7fe38e554deb51d))
+
 ## [29.18.1](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.0...v29.18.1) (2026-12-17)
 
 
