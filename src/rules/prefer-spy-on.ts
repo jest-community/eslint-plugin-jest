@@ -106,10 +106,17 @@ export default createRule({
               context,
             );
 
+            // skip over any parentheses around the object, such as with
+            // `(window as any).fetch = jest.fn()`, so that they are kept
+            const tokenAfterObject = context.sourceCode.getTokenAfter(
+              left.object,
+              token => token.value !== ')',
+            )!;
+
             return [
               fixer.insertTextBefore(left, `jest.spyOn(`),
               fixer.replaceTextRange(
-                [left.object.range[1], left.property.range[0]],
+                [tokenAfterObject.range[0], left.property.range[0]],
                 `, ${leftPropQuote}`,
               ),
               fixer.replaceTextRange(
