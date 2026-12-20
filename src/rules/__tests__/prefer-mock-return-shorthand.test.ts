@@ -14,6 +14,10 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
     'describe()',
     'it()',
     'describe.skip()',
+    'jest.fn().mockImplementation(function () { return this; })',
+    'jest.fn().mockImplementationOnce(function () { return this.value; })',
+    'jest.fn().mockImplementation(function () { return arguments; })',
+    'jest.fn().mockImplementation(function* () { return 1; })',
     'it.skip()',
     'test()',
     'test.skip()',
@@ -430,6 +434,18 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
   ],
 
   invalid: [
+    {
+      code: 'jest.fn().mockImplementation(() => this.value)',
+      output: 'jest.fn().mockReturnValue(this.value)',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
     {
       code: 'jest.fn().mockImplementation(() => "hello sunshine")',
       output: 'jest.fn().mockReturnValue("hello sunshine")',

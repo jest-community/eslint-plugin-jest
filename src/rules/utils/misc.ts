@@ -1,6 +1,7 @@
 import { parse as parsePath } from 'path';
 import {
   AST_NODE_TYPES,
+  AST_TOKEN_TYPES,
   ESLintUtils,
   type TSESLint,
   type TSESTree,
@@ -251,6 +252,28 @@ const isMutable = (
     ),
   );
 };
+
+/**
+ * Checks if the given `node`, returned by the given function, uses `this` or
+ * `arguments` of that function, which are only known when it is called.
+ *
+ * Arrow functions don't have their own `this` or `arguments`, so they are
+ * never considered to be using them.
+ */
+export const usesOwnThisOrArguments = (
+  context: TSESLint.RuleContext<string, unknown[]>,
+  fn: FunctionExpression,
+  node: TSESTree.Node,
+): boolean =>
+  fn.type === AST_NODE_TYPES.FunctionExpression &&
+  context.sourceCode
+    .getTokens(node)
+    .some(
+      token =>
+        (token.type === AST_TOKEN_TYPES.Keyword && token.value === 'this') ||
+        (token.type === AST_TOKEN_TYPES.Identifier &&
+          token.value === 'arguments'),
+    );
 
 export const usesMutableIdentifier = (
   context: TSESLint.RuleContext<string, unknown[]>,

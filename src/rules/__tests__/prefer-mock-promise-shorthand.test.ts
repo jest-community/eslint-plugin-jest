@@ -14,6 +14,8 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
     'describe()',
     'it()',
     'describe.skip()',
+    'jest.fn().mockImplementation(function () { return Promise.resolve(this); })',
+    'jest.fn().mockImplementation(function () { return Promise.reject(arguments[0]); })',
     'it.skip()',
     'test()',
     'test.skip()',
