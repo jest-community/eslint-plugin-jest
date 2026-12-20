@@ -87,7 +87,12 @@ export default createRule({
             messageId: 'emptyTest',
             node,
             fix: fixer => [
-              fixer.removeRange([title.range[1], callback.range[1]]),
+              // remove everything after the title, including a timeout,
+              // since `test.todo` throws if it gets more than a title
+              fixer.removeRange([
+                title.range[1],
+                node.arguments[node.arguments.length - 1].range[1],
+              ]),
               createTodoFixer(jestFnCall, fixer),
             ],
           });
