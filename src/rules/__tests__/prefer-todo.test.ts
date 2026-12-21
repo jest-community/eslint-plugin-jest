@@ -54,6 +54,17 @@ ruleTester.run('prefer-todo', rule, {
       errors: [{ messageId: 'emptyTest' }],
     },
     {
+      code: 'it("foo", () => {}, 5000)',
+      output: 'it.todo("foo")',
+      errors: [{ messageId: 'emptyTest' }],
+    },
+    {
+      code: 'test("foo", function () {}, 5000,);',
+      output: 'test.todo("foo",);',
+      parserOptions: { ecmaVersion: 2017 },
+      errors: [{ messageId: 'emptyTest' }],
+    },
+    {
       code: `test.skip("i need to write this test", () => {});`,
       output: 'test.todo("i need to write this test");',
       errors: [{ messageId: 'emptyTest' }],
