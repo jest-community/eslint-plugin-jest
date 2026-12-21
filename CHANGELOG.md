@@ -1,3 +1,9 @@
+## [29.18.3](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.2...v29.18.3) (2026-12-21)
+
+### Bug Fixes
+
+* **prefer-todo:** remove arguments after the callback when fixing empty tests ([#2074](https://github.com/jest-community/eslint-plugin-jest/issues/2074)) ([bd91e61](https://github.com/jest-community/eslint-plugin-jest/commit/bd91e61aa0254bbcba74797d3bf3035dbd29c23c))
+
 ## [29.18.2](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.1...v29.18.2) (2026-12-18)
 
 
