@@ -1,4 +1,4 @@
-import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
+import type { TSESTree } from '@typescript-eslint/utils';
 import {
   type CallExpressionWithSingleArgument,
   DescribeAlias,
@@ -168,19 +168,17 @@ export default createRule<
           node: node.arguments[0],
           data: { method: jestFnCall.name },
           fix(fixer) {
-            const description = getStringValue(firstArg);
+            const start = firstArg.range[0] + 1;
 
-            const rangeIgnoringQuotes: TSESLint.AST.Range = [
-              firstArg.range[0] + 1,
-              firstArg.range[1] - 1,
-            ];
-            const newDescription =
-              description.substring(0, 1).toLowerCase() +
-              description.substring(1);
+            // the first character could be written as an escape sequence
+            if (context.sourceCode.text[start] !== firstCharacter) {
+              return null;
+            }
 
-            return [
-              fixer.replaceTextRange(rangeIgnoringQuotes, newDescription),
-            ];
+            return fixer.replaceTextRange(
+              [start, start + 1],
+              firstCharacter.toLowerCase(),
+            );
           },
         });
       },
