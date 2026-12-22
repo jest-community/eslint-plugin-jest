@@ -223,6 +223,9 @@ export default createRule<[RuleOptions], MessageIds>({
 
         if (jestFnCall?.type === 'test') {
           inTestCaseCall = true;
+          hasExpectInCallback = false;
+          hasExpectInLoop = false;
+          hasExpectAssertionsAsFirstStatement = false;
 
           return;
         }
@@ -293,12 +296,7 @@ export default createRule<[RuleOptions], MessageIds>({
           return;
         }
 
-        hasExpectInLoop = false;
-        hasExpectInCallback = false;
-
         if (hasExpectAssertionsAsFirstStatement) {
-          hasExpectAssertionsAsFirstStatement = false;
-
           return;
         }
 

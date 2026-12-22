@@ -1202,6 +1202,130 @@ ruleTester.run('prefer-expect-assertions', rule, {
   ],
 });
 
+ruleTester.run('prefer-expect-assertions (state between tests)', rule, {
+  valid: [
+    {
+      code: dedent`
+        it('wrapped', withUser(() => {
+          for (const number of getNumbers()) {
+            expect(number).toBeGreaterThan(4);
+          }
+        }));
+
+        it('direct', () => {
+          expect(1).toBe(1);
+        });
+      `,
+      options: [{ onlyFunctionsWithExpectInLoop: true }],
+    },
+    {
+      code: dedent`
+        it('wrapped', withUser(() => {
+          getNumbers().forEach(number => {
+            expect(number).toBeGreaterThan(4);
+          });
+        }));
+
+        it('direct', () => {
+          expect(1).toBe(1);
+        });
+      `,
+      options: [{ onlyFunctionsWithExpectInCallback: true }],
+    },
+  ],
+  invalid: [
+    {
+      code: dedent`
+        it('sync', () => {
+          expect.hasAssertions();
+        });
+
+        it('async', async () => {
+          await fetchUser();
+        });
+      `,
+      options: [{ onlyFunctionsWithAsyncKeyword: true }],
+      errors: [
+        {
+          messageId: 'haveExpectAssertions',
+          column: 1,
+          line: 5,
+          suggestions: [
+            {
+              messageId: 'suggestAddingHasAssertions',
+              output: dedent`
+                it('sync', () => {
+                  expect.hasAssertions();
+                });
+
+                it('async', async () => {expect.hasAssertions();
+                  await fetchUser();
+                });
+              `,
+            },
+            {
+              messageId: 'suggestAddingAssertions',
+              output: dedent`
+                it('sync', () => {
+                  expect.hasAssertions();
+                });
+
+                it('async', async () => {expect.assertions();
+                  await fetchUser();
+                });
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: dedent`
+        it('wrapped', withUser(() => {
+          expect.hasAssertions();
+        }));
+
+        it('direct', () => {
+          fetchUser();
+        });
+      `,
+      errors: [
+        {
+          messageId: 'haveExpectAssertions',
+          column: 1,
+          line: 5,
+          suggestions: [
+            {
+              messageId: 'suggestAddingHasAssertions',
+              output: dedent`
+                it('wrapped', withUser(() => {
+                  expect.hasAssertions();
+                }));
+
+                it('direct', () => {expect.hasAssertions();
+                  fetchUser();
+                });
+              `,
+            },
+            {
+              messageId: 'suggestAddingAssertions',
+              output: dedent`
+                it('wrapped', withUser(() => {
+                  expect.hasAssertions();
+                }));
+
+                it('direct', () => {expect.assertions();
+                  fetchUser();
+                });
+              `,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+});
+
 ruleTester.run('prefer-expect-assertions (loops)', rule, {
   valid: [
     {
