@@ -10,6 +10,7 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('prefer-to-have-length', rule, {
   valid: [
+    'expect(files[length]).toBe(1);',
     'expect.hasAssertions',
     'expect.hasAssertions()',
     'expect().toBe(true)',
@@ -24,6 +25,26 @@ ruleTester.run('prefer-to-have-length', rule, {
   ],
 
   invalid: [
+    {
+      code: 'expect(files[/* keep */ "length"]).toBe(1);',
+      output: null,
+      errors: [{ messageId: 'useToHaveLength' }],
+    },
+    {
+      code: 'expect(files[ "length" ]).toBe(1);',
+      output: 'expect(files).toHaveLength(1);',
+      errors: [{ messageId: 'useToHaveLength' }],
+    },
+    {
+      code: 'expect((a || b). length).toEqual(2);',
+      output: 'expect((a || b)).toHaveLength(2);',
+      errors: [{ messageId: 'useToHaveLength' }],
+    },
+    {
+      code: "expect(files[('length')]).toBe(1);",
+      output: 'expect(files).toHaveLength(1);',
+      errors: [{ messageId: 'useToHaveLength' }],
+    },
     {
       code: 'expect(files["length"]).toBe(1);',
       output: 'expect(files).toHaveLength(1);',

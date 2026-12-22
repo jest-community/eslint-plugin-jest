@@ -42,6 +42,8 @@ export default createRule({
         if (
           !EqualityMatcher.hasOwnProperty(getAccessorValue(matcher)) ||
           argument?.type !== AST_NODE_TYPES.MemberExpression ||
+          (argument.computed &&
+            argument.property.type === AST_NODE_TYPES.Identifier) ||
           !isSupportedAccessor(argument.property, 'length')
         ) {
           return;
@@ -49,12 +51,22 @@ export default createRule({
 
         context.report({
           fix(fixer) {
+            // Keep parentheses around the object and remove the entire accessor.
+            const accessor = context.sourceCode.getTokenAfter(
+              argument.object,
+              token => token.value !== ')',
+            )!;
+
+            if (
+              context.sourceCode
+                .getCommentsInside(argument)
+                .some(comment => comment.range[0] > accessor.range[0])
+            ) {
+              return null;
+            }
+
             return [
-              // remove the "length" property accessor
-              fixer.removeRange([
-                argument.property.range[0] - 1,
-                argument.range[1],
-              ]),
+              fixer.removeRange([accessor.range[0], argument.range[1]]),
               // replace the current matcher with "toHaveLength"
               fixer.replaceTextRange(
                 [matcher.parent.object.range[1], matcher.parent.range[1]],
