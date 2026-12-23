@@ -1,7 +1,6 @@
 import { parse as parsePath } from 'path';
 import {
   AST_NODE_TYPES,
-  AST_TOKEN_TYPES,
   ESLintUtils,
   type TSESLint,
   type TSESTree,
@@ -253,6 +252,36 @@ const isMutable = (
   );
 };
 
+const isASTNode = (value: unknown): value is TSESTree.Node =>
+  typeof value === 'object' && value !== null && 'type' in value;
+
+/**
+ * Checks if the given `node` uses the `this` of the function that it is in,
+ * ignoring any nested functions and classes that have their own `this`.
+ */
+const usesOuterThis = (
+  context: TSESLint.RuleContext<string, unknown[]>,
+  node: TSESTree.Node,
+): boolean => {
+  switch (node.type) {
+    case AST_NODE_TYPES.ThisExpression:
+      return true;
+    case AST_NODE_TYPES.FunctionDeclaration:
+    case AST_NODE_TYPES.FunctionExpression:
+    case AST_NODE_TYPES.StaticBlock:
+      return false;
+    case AST_NODE_TYPES.PropertyDefinition:
+      // only the key is evaluated with the outer `this`
+      return usesOuterThis(context, node.key);
+  }
+
+  const keys = context.sourceCode.visitorKeys[node.type]!;
+
+  return keys
+    .flatMap(key => node[key as keyof TSESTree.Node] as unknown)
+    .some(child => isASTNode(child) && usesOuterThis(context, child));
+};
+
 /**
  * Checks if the given `node`, returned by the given function, uses `this` or
  * `arguments` of that function, which are only known when it is called.
@@ -264,16 +293,17 @@ export const usesOwnThisOrArguments = (
   context: TSESLint.RuleContext<string, unknown[]>,
   fn: FunctionExpression,
   node: TSESTree.Node,
-): boolean =>
-  fn.type === AST_NODE_TYPES.FunctionExpression &&
-  context.sourceCode
-    .getTokens(node)
-    .some(
-      token =>
-        (token.type === AST_TOKEN_TYPES.Keyword && token.value === 'this') ||
-        (token.type === AST_TOKEN_TYPES.Identifier &&
-          token.value === 'arguments'),
-    );
+): boolean => {
+  if (fn.type !== AST_NODE_TYPES.FunctionExpression) {
+    return false;
+  }
+
+  const argumentsVariable = context.sourceCode.scopeManager
+    ?.acquire(fn, true)
+    ?.set.get('arguments');
+
+  return !!argumentsVariable?.references.length || usesOuterThis(context, node);
+};
 
 export const usesMutableIdentifier = (
   context: TSESLint.RuleContext<string, unknown[]>,
