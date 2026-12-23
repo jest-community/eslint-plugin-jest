@@ -184,7 +184,7 @@ export default createRule({
                   const local = getAccessorValue(property.value);
 
                   if (importName !== local) {
-                    importName += `: ${local}`;
+                    importName += isModule ? ` as ${local}` : `: ${local}`;
                   }
                 }
 

@@ -416,6 +416,31 @@ ruleTester.run('prefer-importing-jest-globals', rule, {
     {
       code: dedent`
         const {describe: context} = require('@jest/globals');
+        context("suite", () => {
+          test("foo");
+          expect(true).toBeDefined();
+        })
+      `,
+      output: dedent`
+        import { describe as context, expect, test } from '@jest/globals';
+        context("suite", () => {
+          test("foo");
+          expect(true).toBeDefined();
+        })
+      `,
+      parserOptions: { sourceType: 'module' },
+      errors: [
+        {
+          endColumn: 7,
+          column: 3,
+          line: 3,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        const {describe: context} = require('@jest/globals');
         describe("something", () => {
           context("suite", () => {
             test("foo");
