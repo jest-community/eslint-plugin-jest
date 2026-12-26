@@ -10,6 +10,7 @@ import plugin from './src';
 // they are large typescript repositories which cause our type-based rules
 // to use a lot of memory
 const reposToIgnore = new Set<string>([
+  'ChromeDevTools/devtools-frontend',
   'hubmapconsortium/vitessce',
   'LaunchMenu/LaunchMenu',
   'Lemoncode/master-frontend-lemoncode',
