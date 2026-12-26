@@ -125,32 +125,30 @@ export default createRule({
         }
       },
       MemberExpression(node) {
-        if (isSupportedAccessor(node.object, 'jasmine')) {
-          const { parent, property } = node;
-
-          if (parent && parent.type === AST_NODE_TYPES.AssignmentExpression) {
-            if (isSupportedAccessor(property, 'DEFAULT_TIMEOUT_INTERVAL')) {
-              const { right } = parent;
-
-              if (right.type === AST_NODE_TYPES.Literal) {
-                context.report({
-                  fix: fixer => [
-                    fixer.replaceText(
-                      parent,
-                      `jest.setTimeout(${right.value})`,
-                    ),
-                  ],
-                  node,
-                  messageId: 'illegalJasmine',
-                });
-
-                return;
-              }
-            }
-
-            context.report({ node, messageId: 'illegalJasmine' });
-          }
+        if (
+          node.parent.type !== AST_NODE_TYPES.AssignmentExpression ||
+          !isSupportedAccessor(node.object, 'jasmine')
+        ) {
+          return;
         }
+
+        const { right } = node.parent;
+
+        context.report({
+          fix:
+            // we can only autofix assignments to jasmine.DEFAULT_TIMEOUT_INTERVAL
+            right.type === AST_NODE_TYPES.Literal &&
+            isSupportedAccessor(node.property, 'DEFAULT_TIMEOUT_INTERVAL')
+              ? fixer => [
+                  fixer.replaceText(
+                    node.parent,
+                    `jest.setTimeout(${right.value})`,
+                  ),
+                ]
+              : null,
+          node,
+          messageId: 'illegalJasmine',
+        });
       },
     };
   },
