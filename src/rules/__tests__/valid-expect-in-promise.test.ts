@@ -523,6 +523,71 @@ ruleTester.run('valid-expect-in-promise', rule, {
     `,
     dedent`
       it('is a test', async () => {
+        const promise = somePromise().then(response => {
+          expect(response).toHaveProperty('data');
+
+          return response.data;
+        });
+
+        const value = await promise;
+
+        expect(value).toBe('hello world');
+      });
+    `,
+    dedent`
+      it('is a test', async () => {
+        const promise = somePromise().then(response => {
+          expect(response).toHaveProperty('data');
+
+          return response.data;
+        });
+
+        const values = await Promise.all([promise]);
+
+        expect(values[0]).toBe('hello world');
+      });
+    `,
+    dedent`
+      it('is a test', async () => {
+        const promise = somePromise().then(response => {
+          expect(response).toHaveProperty('data');
+
+          return response.data;
+        });
+
+        var value = await promise;
+
+        expect(value).toBe('hello world');
+      });
+    `,
+    dedent`
+      it('is a test', async () => {
+        const promise = somePromise().then(response => {
+          expect(response).toHaveProperty('data');
+
+          return response.data;
+        });
+
+        value = await promise;
+
+        expect(value).toBe('hello world');
+      });
+    `,
+    dedent`
+      it('is a test', async () => {
+        const promise = somePromise().then(response => {
+          expect(response).toHaveProperty('data');
+
+          return response.data;
+        });
+
+        values = await Promise.all([promise]);
+
+        expect(values[0]).toBe('hello world');
+      });
+    `,
+    dedent`
+      it('is a test', async () => {
         return await somePromise().then(response => {
           expect(response).toHaveProperty('data');
 
@@ -1450,6 +1515,38 @@ ruleTester.run('valid-expect-in-promise', rule, {
           });
 
           await Promise.all([anotherPromise]);
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          values = await Promise.all([anotherPromise]);
+
+          expect(values[0]).toBe('hello world');
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const values = await Promise.all([anotherPromise]);
+
+          expect(values[0]).toBe('hello world');
         });
       `,
       errors: [
