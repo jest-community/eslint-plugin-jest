@@ -1,3 +1,9 @@
+## [29.18.6](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.5...v29.18.6) (2026-12-26)
+
+### Bug Fixes
+
+* **prefer-mock-return-shorthand:** skip functions using their own `this` ([#2079](https://github.com/jest-community/eslint-plugin-jest/issues/2079)) ([bf28933](https://github.com/jest-community/eslint-plugin-jest/commit/bf289336645c2476d7d2af12515d3ad435e35f0e))
+
 ## [29.18.5](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.4...v29.18.5) (2026-12-26)
 
 ### Bug Fixes
