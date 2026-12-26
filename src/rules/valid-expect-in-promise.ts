@@ -258,6 +258,17 @@ const isValueAwaitedOrReturned = (
       // (re)assignment changes the runtime value, so if we've not found an
       // await or return already we act as if we've reached the end of the body
       if (node.expression.type === AST_NODE_TYPES.AssignmentExpression) {
+        const { left } = node.expression;
+
+        // assigning to a property or to another variable leaves ours as it was
+        if (
+          (left.type === AST_NODE_TYPES.MemberExpression ||
+            (left.type === AST_NODE_TYPES.Identifier && left.name !== name)) &&
+          node.expression.right.type !== AST_NODE_TYPES.AssignmentExpression
+        ) {
+          continue;
+        }
+
         // if we're in an optional chain, use the chain's expression
         const right =
           node.expression.right.type === AST_NODE_TYPES.ChainExpression
