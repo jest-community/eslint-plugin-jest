@@ -221,6 +221,23 @@ const isValueAwaitedOrReturned = (
       return isPromiseMethodThatUsesValue(node, identifier);
     }
 
+    if (node.type === AST_NODE_TYPES.VariableDeclaration) {
+      const inits = node.declarations.map(d => d.init);
+
+      if (isValueAwaitedInElements(name, inits)) {
+        return true;
+      }
+
+      for (const init of inits) {
+        if (
+          init?.type === AST_NODE_TYPES.AwaitExpression &&
+          isPromiseMethodThatUsesValue(init, identifier)
+        ) {
+          return true;
+        }
+      }
+    }
+
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
       // it's possible that we're awaiting the value as an argument
       if (node.expression.type === AST_NODE_TYPES.CallExpression) {
@@ -258,6 +275,21 @@ const isValueAwaitedOrReturned = (
       // (re)assignment changes the runtime value, so if we've not found an
       // await or return already we act as if we've reached the end of the body
       if (node.expression.type === AST_NODE_TYPES.AssignmentExpression) {
+        // if we're in an optional chain, use the chain's expression
+        const right =
+          node.expression.right.type === AST_NODE_TYPES.ChainExpression
+            ? node.expression.right.expression
+            : node.expression.right;
+
+        // check if we're assigning the result of awaiting
+        if (
+          isValueAwaitedInElements(name, [right]) ||
+          (right.type === AST_NODE_TYPES.AwaitExpression &&
+            isPromiseMethodThatUsesValue(right, identifier))
+        ) {
+          return true;
+        }
+
         const { left } = node.expression;
 
         // assigning to a property or to another variable leaves ours as it was
@@ -268,12 +300,6 @@ const isValueAwaitedOrReturned = (
         ) {
           continue;
         }
-
-        // if we're in an optional chain, use the chain's expression
-        const right =
-          node.expression.right.type === AST_NODE_TYPES.ChainExpression
-            ? node.expression.right.expression
-            : node.expression.right;
 
         // unless we're assigning to the same identifier, in which case
         // we might be chaining off the existing promise value
