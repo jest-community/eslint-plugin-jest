@@ -1,3 +1,9 @@
+## [29.18.4](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.3...v29.18.4) (2026-12-26)
+
+### Bug Fixes
+
+* **prefer-importing-jest-globals:** use `as` for renamed `require` properties in modules ([#2080](https://github.com/jest-community/eslint-plugin-jest/issues/2080)) ([5d60d26](https://github.com/jest-community/eslint-plugin-jest/commit/5d60d260116e9e361b6400e0b41222c4dfa87a5a))
+
 ## [29.18.3](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.2...v29.18.3) (2026-12-21)
 
 ### Bug Fixes
