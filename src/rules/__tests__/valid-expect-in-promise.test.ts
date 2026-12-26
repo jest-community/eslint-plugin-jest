@@ -175,6 +175,26 @@ ruleTester.run('valid-expect-in-promise', rule, {
       });
     `,
     dedent`
+      it('allows an unrelated assignment before the await', async () => {
+        const saved = save().then(reply => {
+          expect(reply.ok).toBe(true);
+        });
+
+        button.disabled = true;
+        await saved;
+      });
+    `,
+    dedent`
+      it('allows an unrelated assignment before the await', async () => {
+        const saved = save().then(reply => {
+          expect(reply.ok).toBe(true);
+        });
+
+        attempts = 1;
+        await saved;
+      });
+    `,
+    dedent`
       it('it1', () => new Promise((done) => {
         test()
           .then(() => {
@@ -1244,6 +1264,19 @@ ruleTester.run('valid-expect-in-promise', rule, {
       errors: [
         { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
       ],
+    },
+    {
+      code: dedent`
+        it('reports a promise that is overwritten in a chained assignment', async () => {
+          let saved = save().then(reply => {
+            expect(reply.ok).toBe(true);
+          });
+
+          attempts = saved = 1;
+          await saved;
+        });
+      `,
+      errors: [{ messageId: 'expectInFloatingPromise' }],
     },
     {
       code: dedent`
