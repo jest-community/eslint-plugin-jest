@@ -14,6 +14,9 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
     'describe()',
     'it()',
     'describe.skip()',
+    'jest.fn().mockImplementation(function () { return Promise.resolve(this); })',
+    'jest.fn().mockImplementation(function () { return Promise.reject(arguments[0]); })',
+    'jest.fn().mockImplementation(function () { return Promise.resolve(() => this.value); })',
     'it.skip()',
     'test()',
     'test.skip()',
@@ -88,6 +91,42 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
   ],
 
   invalid: [
+    {
+      code: 'jest.fn().mockImplementation(function () { return Promise.resolve(1); })',
+      output: 'jest.fn().mockResolvedValue(1)',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return Promise.resolve(function () { return this.value; }); })',
+      output: 'jest.fn().mockResolvedValue(function () { return this.value; })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return Promise.resolve(result.arguments); })',
+      output: 'jest.fn().mockResolvedValue(result.arguments)',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
     {
       code: 'jest.fn().mockImplementation(() => Promise.resolve(42))',
       output: 'jest.fn().mockResolvedValue(42)',

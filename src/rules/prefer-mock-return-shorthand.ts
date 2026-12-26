@@ -6,6 +6,7 @@ import {
   isFunction,
   isSupportedAccessor,
   usesMutableIdentifier,
+  usesOwnThisOrArguments,
 } from './utils';
 
 const withOnce = (name: string, addOnce: boolean): string => {
@@ -62,7 +63,13 @@ export default createRule({
 
         const [arg] = node.arguments;
 
-        if (!isFunction(arg) || arg.params.length !== 0 || arg.async) {
+        // a generator returns an iterator rather than its return value
+        if (
+          !isFunction(arg) ||
+          arg.params.length !== 0 ||
+          arg.async ||
+          arg.generator
+        ) {
           return;
         }
 
@@ -79,6 +86,11 @@ export default createRule({
 
         // check if we're using a non-constant variable
         if (usesMutableIdentifier(context, returnNode)) {
+          return;
+        }
+
+        // `this` and `arguments` depend on how the mock is called
+        if (usesOwnThisOrArguments(context, arg, returnNode)) {
           return;
         }
 

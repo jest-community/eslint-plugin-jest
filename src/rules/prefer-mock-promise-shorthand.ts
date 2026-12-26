@@ -8,6 +8,7 @@ import {
   isFunction,
   isSupportedAccessor,
   usesMutableIdentifier,
+  usesOwnThisOrArguments,
 } from './utils';
 
 const withOnce = (name: string, addOnce: boolean): string => {
@@ -117,8 +118,13 @@ export default createRule({
 
           const returnNode = findSingleReturnArgumentNode(arg);
 
-          // check if we're using a non-constant variable
-          if (returnNode && usesMutableIdentifier(context, returnNode)) {
+          // check if we're using a non-constant variable, or `this` or
+          // `arguments`, which depend on how the mock is called
+          if (
+            returnNode &&
+            (usesMutableIdentifier(context, returnNode) ||
+              usesOwnThisOrArguments(context, arg, returnNode))
+          ) {
             return;
           }
 

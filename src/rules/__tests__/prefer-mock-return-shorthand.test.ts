@@ -14,6 +14,19 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
     'describe()',
     'it()',
     'describe.skip()',
+    'jest.fn().mockImplementation(function () { return this; })',
+    'jest.fn().mockImplementationOnce(function () { return this.value; })',
+    'jest.fn().mockImplementation(function () { return arguments; })',
+    'jest.fn().mockImplementation(function () { return { value: this.value }; })',
+    'jest.fn().mockImplementation(function () { return () => this.value; })',
+    'jest.fn().mockImplementation(function () { return () => arguments[0]; })',
+    'jest.fn().mockImplementation(function named() { return arguments[0]; })',
+    {
+      code: 'jest.fn().mockImplementation(function () { return class { [this.key] = 1; }; })',
+      parserOptions: { ecmaVersion: 2022 },
+    },
+    'jest.fn().mockImplementation(function* () { return 1; })',
+    'jest.fn().mockImplementation(function* () { return this.value; })',
     'it.skip()',
     'test()',
     'test.skip()',
@@ -430,6 +443,141 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
   ],
 
   invalid: [
+    {
+      code: 'jest.fn().mockImplementation(function () { return 1; })',
+      output: 'jest.fn().mockReturnValue(1)',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return function () { return this.value; }; })',
+      output: 'jest.fn().mockReturnValue(function () { return this.value; })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return () => { function get() { return this.value; } return get; }; })',
+      output:
+        'jest.fn().mockReturnValue(() => { function get() { return this.value; } return get; })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return function () { return arguments[0]; }; })',
+      output: 'jest.fn().mockReturnValue(function () { return arguments[0]; })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return function* () { yield this.value; }; })',
+      output: 'jest.fn().mockReturnValue(function* () { yield this.value; })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return { get() { return this.value; } }; })',
+      output: 'jest.fn().mockReturnValue({ get() { return this.value; } })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return class { value = this.other; }; })',
+      output: 'jest.fn().mockReturnValue(class { value = this.other; })',
+      parserOptions: { ecmaVersion: 2022 },
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return class { static { this.value = 1; } }; })',
+      output: 'jest.fn().mockReturnValue(class { static { this.value = 1; } })',
+      parserOptions: { ecmaVersion: 2022 },
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return result.arguments; })',
+      output: 'jest.fn().mockReturnValue(result.arguments)',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(function () { return { arguments: 1 }; })',
+      output: 'jest.fn().mockReturnValue({ arguments: 1 })',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'jest.fn().mockImplementation(() => this.value)',
+      output: 'jest.fn().mockReturnValue(this.value)',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
     {
       code: 'jest.fn().mockImplementation(() => "hello sunshine")',
       output: 'jest.fn().mockReturnValue("hello sunshine")',
