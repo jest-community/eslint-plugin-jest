@@ -273,6 +273,66 @@ ruleTester.run('prefer-lowercase-title', rule, {
         },
       ],
     },
+    {
+      code: String.raw`it('Doesn\'t throw', () => {})`,
+      output: String.raw`it('doesn\'t throw', () => {})`,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: String.raw`it('Matches \\d+', () => {})`,
+      output: String.raw`it('matches \\d+', () => {})`,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: String.raw`it('Splits on \n', () => {})`,
+      output: String.raw`it('splits on \n', () => {})`,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'it(`Splits on \\n`, () => {})',
+      output: 'it(`splits on \\n`, () => {})',
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: String.raw`it('\x46oo', () => {})`,
+      output: null,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
   ],
 });
 
