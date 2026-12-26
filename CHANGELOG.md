@@ -1,3 +1,12 @@
+## [29.18.5](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.4...v29.18.5) (2026-12-26)
+
+### Bug Fixes
+
+* **prefer-expect-assertions:** don't carry state over from previous tests ([#2076](https://github.com/jest-community/eslint-plugin-jest/issues/2076)) ([8c622da](https://github.com/jest-community/eslint-plugin-jest/commit/8c622da29c63f5a6cc5c8068584f3a6791101ae3))
+* **prefer-lowercase-title:** only change the first character when fixing ([#2075](https://github.com/jest-community/eslint-plugin-jest/issues/2075)) ([bf33ab0](https://github.com/jest-community/eslint-plugin-jest/commit/bf33ab0e050203a3cde3f834b0dd8a004a0baf49))
+* **prefer-to-have-length:** handle spaced and computed accessors ([#2077](https://github.com/jest-community/eslint-plugin-jest/issues/2077)) ([99135ca](https://github.com/jest-community/eslint-plugin-jest/commit/99135ca376086e9d7473a2dbb5eb8206f7715fc7))
+* **valid-expect-in-promise:** allow unrelated assignments before the await ([#2082](https://github.com/jest-community/eslint-plugin-jest/issues/2082)) ([90e334a](https://github.com/jest-community/eslint-plugin-jest/commit/90e334a0fd6f92c59c7358fa0560e260fa6dccf6)), closes [#2081](https://github.com/jest-community/eslint-plugin-jest/issues/2081)
+
 ## [29.18.4](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.3...v29.18.4) (2026-12-26)
 
 ### Bug Fixes
