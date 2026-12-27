@@ -1,3 +1,9 @@
+## [29.18.11](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.10...v29.18.11) (2026-12-27)
+
+### Bug Fixes
+
+* **no-error-equal:** report on promises that resolve to errors ([#2102](https://github.com/jest-community/eslint-plugin-jest/issues/2102)) ([d479a59](https://github.com/jest-community/eslint-plugin-jest/commit/d479a59c67e7733e7bcab4c63ae8d14d386ea0e3))
+
 ## [29.18.10](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.9...v29.18.10) (2026-12-27)
 
 ### Bug Fixes
