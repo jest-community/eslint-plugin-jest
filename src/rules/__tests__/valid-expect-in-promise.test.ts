@@ -743,6 +743,30 @@ ruleTester.run('valid-expect-in-promise', rule, {
         await Promise.all([promise]).then(() => {});
       });
     `,
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          await promise?.then(() => {});
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          return promise?.then(() => {});
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+    },
     dedent`
       test('later return', async () => {
         const promise = something().then(value => {
@@ -2006,6 +2030,21 @@ ruleTester.run('valid-expect-in-promise', rule, {
           await anotherPromise.then(() => {});
         });
       `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          await anotherPromise?.then(() => {});
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
       errors: [
         { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
       ],

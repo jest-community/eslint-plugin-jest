@@ -93,6 +93,11 @@ const isPromiseMethodThatUsesValue = (
     return false;
   }
 
+  // if we're in an optional chain, use the chain's expression
+  if (argument.type === AST_NODE_TYPES.ChainExpression) {
+    argument = argument.expression;
+  }
+
   // chaining off a promise also waits for that promise
   while (isPromiseChainCall(argument)) {
     argument = argument.callee.object;
