@@ -53,6 +53,10 @@ export default createRule({
   },
   defaultOptions: [],
   create(context) {
+    const { sourceCode } = context;
+    const commentsIn = (node: TSESTree.Node) =>
+      sourceCode.getCommentsInside(node).length;
+
     return {
       CallExpression(node) {
         const jestFnCall = parseJestFnCall(node, context);
@@ -91,35 +95,23 @@ export default createRule({
 
         context.report({
           fix(fixer) {
-            const { sourceCode } = context;
             const { callee } = includesCall;
             const [argument] = includesCall.arguments;
-            const [expected] = jestFnCall.args;
+
+            // Only fix when all comments are inside the object or moved argument.
+            if (
+              includesCall.range[0] !== callee.range[0] ||
+              commentsIn(node) !==
+                commentsIn(callee.object) + commentsIn(argument)
+            ) {
+              return null;
+            }
 
             // Skip closing parentheses around the object, e.g. (a || b).includes(x).
             const accessor = sourceCode.getTokenAfter(
               callee.object,
               token => token.value !== ')',
             )!;
-
-            // Keep parentheses balanced and don't discard comments outside
-            // the argument that we move to the matcher.
-            if (
-              includesCall.range[0] !== callee.range[0] ||
-              sourceCode.commentsExistBetween(accessor, argument) ||
-              sourceCode.commentsExistBetween(
-                argument,
-                sourceCode.getLastToken(includesCall)!,
-              ) ||
-              sourceCode.commentsExistBetween(
-                expect,
-                sourceCode.getLastToken(matcher.parent)!,
-              ) ||
-              (expected !== matcherArg &&
-                sourceCode.getCommentsInside(expected).length > 0)
-            ) {
-              return null;
-            }
 
             const argumentText = sourceCode.getText(argument);
 
@@ -139,7 +131,7 @@ export default createRule({
               ),
               // replace the matcher argument with the value from the "includes"
               fixer.replaceText(
-                expected,
+                jestFnCall.args[0],
                 argument.type === AST_NODE_TYPES.SequenceExpression
                   ? `(${argumentText})`
                   : argumentText,

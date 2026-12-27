@@ -76,6 +76,11 @@ ruleTester.run('prefer-to-contain', rule, {
       errors: [{ messageId: 'useToContain' }],
     },
     {
+      code: 'expect(get(/* list */ items).includes(make(/* item */ id))).toBe(true);',
+      output: 'expect(get(/* list */ items)).toContain(make(/* item */ id));',
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
       code: 'expect(items.includes(id /* keep */)).toBe(true);',
       output: null,
       errors: [{ messageId: 'useToContain' }],
