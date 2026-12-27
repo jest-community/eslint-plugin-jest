@@ -1,3 +1,10 @@
+## [29.18.9](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.8...v29.18.9) (2026-12-27)
+
+### Bug Fixes
+
+* **prefer-ending-with-an-expect:** don't report on `return expect` ([#2097](https://github.com/jest-community/eslint-plugin-jest/issues/2097)) ([e8586b2](https://github.com/jest-community/eslint-plugin-jest/commit/e8586b2926be361c40007d391f34252d35cff37c))
+* **prefer-jest-mocked:** don't report type assertions that are assigned to ([#2098](https://github.com/jest-community/eslint-plugin-jest/issues/2098)) ([21cad24](https://github.com/jest-community/eslint-plugin-jest/commit/21cad24afeca1714e606a315119243c542cd8061))
+
 ## [29.18.8](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.7...v29.18.8) (2026-12-27)
 
 ### Bug Fixes
