@@ -2425,3 +2425,112 @@ ruleTester.run('valid-expect-in-promise', rule, {
     },
   ],
 });
+
+new RuleTester({
+  parser: require.resolve('@typescript-eslint/parser'),
+}).run('valid-expect-in-promise: typescript edition', rule, {
+  valid: [
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (await promise) as string;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = <string>(await promise);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (await promise)!;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (await promise)!.data;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = foo((await promise) as string);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        value = (await promise) as unknown as string;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = foo!.bar!(await promise);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (foo?.bar)!(await promise);
+      });
+    `,
+  ],
+  invalid: [
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = (await anotherPromise) as string;
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = foo?.bar!(await promise);
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+  ],
+});
