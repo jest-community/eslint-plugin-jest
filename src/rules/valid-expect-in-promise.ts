@@ -151,7 +151,8 @@ const isValueAwaitedInElements = (
 /**
  * Attempts to determine if the runtime value represented by the given `identifier`
  * is `await`ed by the given expression, either directly, via a `Promise` method,
- * as an element of an array, or as the value of a (possibly chained) assignment
+ * as an element of an array, as the value of a (possibly chained) assignment,
+ * or as the object whose property is being accessed
  */
 const isValueAwaitedInExpression = (
   identifier: TSESTree.Identifier,
@@ -163,6 +164,15 @@ const isValueAwaitedInExpression = (
       !['||=', '&&=', '??='].includes(expression.operator) &&
       isValueAwaitedInExpression(identifier, expression.right)
     );
+  }
+
+  if (expression?.type === AST_NODE_TYPES.ChainExpression) {
+    return isValueAwaitedInExpression(identifier, expression.expression);
+  }
+
+  // the object is always evaluated, even if the property access is optional
+  if (expression?.type === AST_NODE_TYPES.MemberExpression) {
+    return isValueAwaitedInExpression(identifier, expression.object);
   }
 
   return (

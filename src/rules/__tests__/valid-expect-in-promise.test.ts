@@ -615,6 +615,45 @@ ruleTester.run('valid-expect-in-promise', rule, {
       });
     `,
     dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (await promise).data;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        value = (await promise).data.name;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (await Promise.all([promise]))[0];
+      });
+    `,
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = (await promise)?.data;
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+    },
+    dedent`
       it('is a test', async () => {
         const promise = somePromise().then(response => {
           expect(response).toHaveProperty('data');
@@ -1616,6 +1655,35 @@ ruleTester.run('valid-expect-in-promise', rule, {
         });
       `,
       parserOptions: { ecmaVersion: 2021 },
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = (await anotherPromise).data;
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = foo?.[await promise];
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
       errors: [
         { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
       ],
