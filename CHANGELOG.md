@@ -1,3 +1,9 @@
+## [29.18.8](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.7...v29.18.8) (2026-12-27)
+
+### Bug Fixes
+
+* **no-confusing-set-timeout:** don't report top-level calls in CommonJS files ([#2095](https://github.com/jest-community/eslint-plugin-jest/issues/2095)) ([6310be0](https://github.com/jest-community/eslint-plugin-jest/commit/6310be0c15b8c1d19791dffb66449b2290da41b2))
+
 ## [29.18.7](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.6...v29.18.7) (2026-12-27)
 
 ### Bug Fixes
