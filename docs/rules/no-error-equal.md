@@ -7,12 +7,12 @@
 
 <!-- end auto-generated rule header -->
 
-When comparing errors, `toEqual` and `toStrictEqual` will only compare the
-`message` properties, meaning tests can pass even if the errors are of different
-types.
+When comparing errors, `toEqual` only compares the `message` property, meaning
+tests can pass even if the errors are of different types. `toStrictEqual` does
+check the type, but it still ignores every other property, including `cause`.
 
-Instead, it is better to use `toThrow` which does check the error type along
-with its message.
+Instead, it is better to use `toThrow`, which checks the `message` and `cause`
+when given an error, and the type when given an error class.
 
 ## Rule details
 
