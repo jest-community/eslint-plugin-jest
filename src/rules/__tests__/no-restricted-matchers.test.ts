@@ -63,6 +63,19 @@ ruleTester.run('no-restricted-matchers', rule, {
   ],
   invalid: [
     {
+      code: 'expect(p).resolves.toBe(1).then(() => {})',
+      options: [{ 'resolves.toBe': null }],
+      errors: [
+        {
+          messageId: 'restrictedChain',
+          data: { message: null, restriction: 'resolves.toBe' },
+          column: 11,
+          endColumn: 24,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect(a).toBe(b)',
       options: [{ toBe: null }],
       errors: [

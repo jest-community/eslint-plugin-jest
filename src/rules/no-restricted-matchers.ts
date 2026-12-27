@@ -49,9 +49,9 @@ export default createRule<
           return;
         }
 
-        const chain = jestFnCall.members
-          .map(nod => getAccessorValue(nod))
-          .join('.');
+        // exclude anything chained off the matcher, such as `.then()`
+        const members = [...jestFnCall.modifiers, jestFnCall.matcher];
+        const chain = members.map(nod => getAccessorValue(nod)).join('.');
 
         for (const [restriction, message] of Object.entries(restrictedChains)) {
           if (isChainRestricted(chain, restriction)) {
@@ -61,8 +61,8 @@ export default createRule<
                 : 'restrictedChain',
               data: { message, restriction },
               loc: {
-                start: jestFnCall.members[0].loc.start,
-                end: jestFnCall.members[jestFnCall.members.length - 1].loc.end,
+                start: members[0].loc.start,
+                end: jestFnCall.matcher.loc.end,
               },
             });
 

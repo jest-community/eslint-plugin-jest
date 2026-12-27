@@ -136,6 +136,12 @@ ruleTester.run('valid-expect', rule, {
   ],
   invalid: [
     {
+      code: "test('x', async () => { expect(p).resolves.toBe(1)[a ? 'then' : 'catch'](() => {}); });",
+      output:
+        "test('x', async () => { await expect(p).resolves.toBe(1)[a ? 'then' : 'catch'](() => {}); });",
+      errors: [{ messageId: 'asyncMustBeAwaited', column: 25, line: 1 }],
+    },
+    {
       code: "test('x', async () => { expect(p).resolves.toBe(1).then(() => {}).finally(() => {}); });",
       output:
         "test('x', async () => { await expect(p).resolves.toBe(1).then(() => {}).finally(() => {}); });",

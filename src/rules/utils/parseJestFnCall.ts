@@ -253,7 +253,9 @@ const isCalledUpon = (node: TSESTree.CallExpression): boolean => {
 
   while (
     parent.type === AST_NODE_TYPES.MemberExpression &&
-    parent.object === child
+    parent.object === child &&
+    // if the property can't be parsed, then neither can the call using it
+    getNodeChain(parent.property)
   ) {
     child = parent;
     ({ parent } = parent);
