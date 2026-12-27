@@ -1281,6 +1281,30 @@ ruleTester.run('valid-expect-in-promise', rule, {
   invalid: [
     {
       code: dedent`
+        it('ends with a promise method without arguments', () => {
+          expect(promise).resolves.toBe(1).then(() => {}).then();
+        });
+      `,
+      errors: [{ line: 2, column: 3, messageId: 'expectInFloatingPromise' }],
+    },
+    {
+      code: dedent`
+        it('has another expect within the chain', () => {
+          expect(promise).resolves.toBe(1).then(() => expect(x).toBe(1)).finally(() => {});
+        });
+      `,
+      errors: [{ line: 2, column: 3, messageId: 'expectInFloatingPromise' }],
+    },
+    {
+      code: dedent`
+        it('is chained directly off an expect', () => {
+          expect(promise).resolves.toBe(1).then(() => {}).finally(() => {});
+        });
+      `,
+      errors: [{ line: 2, column: 3, messageId: 'expectInFloatingPromise' }],
+    },
+    {
+      code: dedent`
         const myFn = () => {
           Promise.resolve().then(() => {
             expect(true).toBe(false);

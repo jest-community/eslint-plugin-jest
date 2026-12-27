@@ -241,6 +241,31 @@ export const parseJestFnCallWithReason = (
   return parsedJestFnCall;
 };
 
+/**
+ * Checks if another call is chained off the given call, e.g. `x()` in `x().y()`
+ *
+ * Unlike `findTopMostCallExpression`, this does not consider being an argument
+ * of another call, since those are not part of the same chain
+ */
+const isCalledUpon = (node: TSESTree.CallExpression): boolean => {
+  let child: TSESTree.Node = node;
+  let { parent }: TSESTree.Node = node;
+
+  while (
+    parent.type === AST_NODE_TYPES.MemberExpression &&
+    parent.object === child &&
+    // if the property can't be parsed, then neither can the call using it
+    getNodeChain(parent.property)
+  ) {
+    child = parent;
+    ({ parent } = parent);
+  }
+
+  return (
+    parent.type === AST_NODE_TYPES.CallExpression && parent.callee === child
+  );
+};
+
 const parseJestFnCallWithReasonInner = (
   node: TSESTree.CallExpression,
   context: TSESLint.RuleContext<string, unknown[]>,
@@ -317,6 +342,12 @@ const parseJestFnCallWithReasonInner = (
       if (node.parent.type === AST_NODE_TYPES.MemberExpression) {
         return 'matcher-not-called';
       }
+    }
+
+    // calls chained off the matcher (e.g. `expect(x).resolves.toBe(1).then()`)
+    // parse as the same `expect`, so only the outermost call is considered it
+    if (typeof result !== 'string' && isCalledUpon(node)) {
+      return null;
     }
 
     return result;

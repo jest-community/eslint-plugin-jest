@@ -27,6 +27,11 @@ ruleTester.run('prefer-to-be', rule, {
   ],
   invalid: [
     {
+      code: 'expect(p).resolves.toEqual(null).then(() => {});',
+      output: 'expect(p).resolves.toBeNull().then(() => {});',
+      errors: [{ messageId: 'useToBeNull', column: 20, line: 1 }],
+    },
+    {
       code: 'expect(value).toEqual("my string");',
       output: 'expect(value).toBe("my string");',
       errors: [{ messageId: 'useToBe', column: 15, line: 1 }],

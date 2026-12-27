@@ -63,7 +63,6 @@ const reportPreferToBe = (
   context: TSESLint.RuleContext<MessageId, unknown[]>,
   whatToBe: ToBeWhat,
   expectFnCall: ParsedExpectFnCall,
-  func: TSESTree.CallExpression,
   modifierNode?: AccessorNode,
 ) => {
   context.report({
@@ -74,7 +73,11 @@ const reportPreferToBe = (
       ];
 
       if (expectFnCall.args.length && whatToBe !== '') {
-        fixes.push(removeExtraArgumentsFixer(fixer, context, func, 0));
+        // the parsed node could be a call chained off the matcher, e.g. `.then()`
+        const matcherCall = expectFnCall.matcher.parent
+          .parent as TSESTree.CallExpression;
+
+        fixes.push(removeExtraArgumentsFixer(fixer, context, matcherCall, 0));
       }
 
       if (modifierNode) {
@@ -129,7 +132,6 @@ export default createRule({
             context,
             matcherName === 'toBeDefined' ? 'Undefined' : 'Defined',
             jestFnCall,
-            node,
             notModifier,
           );
 
@@ -144,7 +146,7 @@ export default createRule({
         }
 
         if (isNullEqualityMatcher(jestFnCall)) {
-          reportPreferToBe(context, 'Null', jestFnCall, node);
+          reportPreferToBe(context, 'Null', jestFnCall);
 
           return;
         }
@@ -152,19 +154,19 @@ export default createRule({
         if (isFirstArgumentIdentifier(jestFnCall, 'undefined')) {
           const name = notModifier ? 'Defined' : 'Undefined';
 
-          reportPreferToBe(context, name, jestFnCall, node, notModifier);
+          reportPreferToBe(context, name, jestFnCall, notModifier);
 
           return;
         }
 
         if (isFirstArgumentIdentifier(jestFnCall, 'NaN')) {
-          reportPreferToBe(context, 'NaN', jestFnCall, node);
+          reportPreferToBe(context, 'NaN', jestFnCall);
 
           return;
         }
 
         if (shouldUseToBe(jestFnCall) && matcherName !== EqualityMatcher.toBe) {
-          reportPreferToBe(context, '', jestFnCall, node);
+          reportPreferToBe(context, '', jestFnCall);
         }
       },
     };

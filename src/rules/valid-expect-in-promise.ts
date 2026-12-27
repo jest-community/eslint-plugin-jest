@@ -431,6 +431,9 @@ export default createRule({
     // reverse with the inner-most being the first item, as that makes it
     // slightly less code to assign to by not needing to know the length
     const chains: boolean[] = [];
+    // the calls to matchers, which are nested within the call that is parsed as
+    // the expect when chained off, e.g. `toBe()` in `expect(x).toBe(y).then()`
+    const matcherCalls = new Set<TSESTree.Node>();
 
     return {
       CallExpression(node: TSESTree.CallExpression) {
@@ -440,6 +443,12 @@ export default createRule({
           inTestCaseWithDoneCallback = true;
 
           return;
+        }
+
+        const jestFnCall = parseJestFnCall(node, context);
+
+        if (jestFnCall?.type === 'expect') {
+          matcherCalls.add(jestFnCall.matcher.parent.parent);
         }
 
         // if this call expression is a promise chain, add it to the stack with
@@ -452,10 +461,7 @@ export default createRule({
 
         // if we're within a promise chain, and this call expression looks like
         // an expect call, mark the deepest chain as having an expect call
-        if (
-          chains.length > 0 &&
-          isTypeOfJestFnCall(node, context, ['expect'])
-        ) {
+        if (chains.length > 0 && matcherCalls.has(node)) {
           chains[0] = true;
         }
       },
