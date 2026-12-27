@@ -1,5 +1,6 @@
 import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
 import {
+  ModifierName,
   createRule,
   getAccessorValue,
   isBuiltinSymbolLike,
@@ -43,13 +44,17 @@ export default createRule<Options, MessageIds>({
 
         const [argument] = jestFnCall.head.node.parent.arguments;
 
+        let type = services.getTypeAtLocation(argument);
+
         if (
-          isBuiltinSymbolLike(
-            services.program,
-            services.getTypeAtLocation(argument),
-            'Error',
+          jestFnCall.modifiers.some(
+            nod => getAccessorValue(nod) === ModifierName.resolves,
           )
         ) {
+          type = services.program.getTypeChecker().getAwaitedType(type) ?? type;
+        }
+
+        if (isBuiltinSymbolLike(services.program, type, 'Error')) {
           context.report({
             messageId: 'equalError',
             node,
