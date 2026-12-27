@@ -29,6 +29,10 @@ const isFixableIncludesCallExpression = (
 ): node is FixableIncludesCallExpression =>
   node.type === AST_NODE_TYPES.CallExpression &&
   node.callee.type === AST_NODE_TYPES.MemberExpression &&
+  !(
+    node.callee.computed &&
+    node.callee.property.type === AST_NODE_TYPES.Identifier
+  ) &&
   isSupportedAccessor(node.callee.property, 'includes') &&
   hasOnlyOneArgument(node) &&
   node.arguments[0].type !== AST_NODE_TYPES.SpreadElement;
@@ -88,6 +92,36 @@ export default createRule({
         context.report({
           fix(fixer) {
             const { sourceCode } = context;
+            const { callee } = includesCall;
+            const [argument] = includesCall.arguments;
+            const [expected] = jestFnCall.args;
+
+            // Skip closing parentheses around the object, e.g. (a || b).includes(x).
+            const accessor = sourceCode.getTokenAfter(
+              callee.object,
+              token => token.value !== ')',
+            )!;
+
+            // Keep parentheses balanced and don't discard comments outside
+            // the argument that we move to the matcher.
+            if (
+              includesCall.range[0] !== callee.range[0] ||
+              sourceCode.commentsExistBetween(accessor, argument) ||
+              sourceCode.commentsExistBetween(
+                argument,
+                sourceCode.getLastToken(includesCall)!,
+              ) ||
+              sourceCode.commentsExistBetween(
+                expect,
+                sourceCode.getLastToken(matcher.parent)!,
+              ) ||
+              (expected !== matcherArg &&
+                sourceCode.getCommentsInside(expected).length > 0)
+            ) {
+              return null;
+            }
+
+            const argumentText = sourceCode.getText(argument);
 
             // we need to negate the expectation if the current expected
             // value is itself negated by the "not" modifier
@@ -95,10 +129,7 @@ export default createRule({
 
             return [
               // remove the "includes" call entirely
-              fixer.removeRange([
-                includesCall.callee.property.range[0] - 1,
-                includesCall.range[1],
-              ]),
+              fixer.removeRange([accessor.range[0], includesCall.range[1]]),
               // replace the current matcher with "toContain", adding "not" if needed
               fixer.replaceTextRange(
                 [expectCallEnd, matcher.parent.range[1]],
@@ -108,8 +139,10 @@ export default createRule({
               ),
               // replace the matcher argument with the value from the "includes"
               fixer.replaceText(
-                jestFnCall.args[0],
-                sourceCode.getText(includesCall.arguments[0]),
+                expected,
+                argument.type === AST_NODE_TYPES.SequenceExpression
+                  ? `(${argumentText})`
+                  : argumentText,
               ),
             ];
           },

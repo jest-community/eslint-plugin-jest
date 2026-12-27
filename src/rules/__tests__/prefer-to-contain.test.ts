@@ -33,6 +33,7 @@ ruleTester.run('prefer-to-contain', rule, {
     `expect(a.test(b)).resolves.toEqual(true)`,
     `expect(a.test(b)).resolves.not.toEqual(true)`,
     `expect(a).not.toContain(b)`,
+    'expect(a[includes](b)).toBe(true);',
     'expect(a.includes(...[])).toBe(true)',
     'expect(a.includes(b)).toBe(...true)',
     'expect(a);',
@@ -48,6 +49,51 @@ ruleTester.run('prefer-to-contain', rule, {
       output: 'expect(a,).toContain(b,);',
       parserOptions: { ecmaVersion: 2017 },
       errors: [{ messageId: 'useToContain', column: 25, line: 1 }],
+    },
+    {
+      code: "expect(items[ 'includes' ](id)).toBe(true);",
+      output: 'expect(items).toContain(id);',
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: 'expect((a || b). includes(c)).toBe(false);',
+      output: 'expect((a || b)).not.toContain(c);',
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: "expect(a[('includes')](b)).not.toEqual(false);",
+      output: 'expect(a).toContain(b);',
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: "expect(a[/* keep */ 'includes'](b)).toBe(true);",
+      output: null,
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: 'expect(items.includes(make(/* keep */ id))).toBe(true);',
+      output: 'expect(items).toContain(make(/* keep */ id));',
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: 'expect(items.includes(id /* keep */)).toBe(true);',
+      output: null,
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: 'expect(items.includes(id)) /* keep */.toBe(true);',
+      output: null,
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: "expect(items[ 'includes' ]((a, b))).toBe(true);",
+      output: 'expect(items).toContain((a, b));',
+      errors: [{ messageId: 'useToContain' }],
+    },
+    {
+      code: 'expect((a.includes)(b)).toBe(true);',
+      output: null,
+      errors: [{ messageId: 'useToContain' }],
     },
     {
       code: "expect(a['includes'](b)).toEqual(true);",
@@ -219,6 +265,11 @@ new RuleTester({
     'expect(a.includes(b)).toEqual(0 as boolean);',
   ],
   invalid: [
+    {
+      code: 'expect(a.includes(b)).toEqual(false /* keep */ as boolean);',
+      output: null,
+      errors: [{ messageId: 'useToContain' }],
+    },
     {
       code: 'expect(a.includes(b)).toEqual(false as boolean);',
       output: 'expect(a).not.toContain(b);',
