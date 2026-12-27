@@ -197,6 +197,39 @@ const isValueAwaitedInExpression = (
 };
 
 /**
+ * Checks if the given expression is an `expect` call for the value with the given
+ * `name` that uses `resolves` or `rejects`, optionally being `await`ed
+ */
+const isValueExpectedToSettle = (
+  name: string,
+  expression: TSESTree.Expression | null,
+  context: TSESLint.RuleContext<string, unknown[]>,
+): boolean => {
+  const call =
+    expression?.type === AST_NODE_TYPES.AwaitExpression
+      ? expression.argument
+      : expression;
+
+  if (call?.type !== AST_NODE_TYPES.CallExpression) {
+    return false;
+  }
+
+  const jestFnCall = parseJestFnCall(call, context);
+
+  return (
+    jestFnCall?.type === 'expect' &&
+    jestFnCall.head.node.parent.type === AST_NODE_TYPES.CallExpression &&
+    jestFnCall.head.node.parent.arguments.length > 0 &&
+    isIdentifier(jestFnCall.head.node.parent.arguments[0], name) &&
+    jestFnCall.members.some(m => {
+      const v = getAccessorValue(m);
+
+      return v === ModifierName.resolves || v === ModifierName.rejects;
+    })
+  );
+};
+
+/**
  * Attempts to determine if the runtime value represented by the given `identifier`
  * is `await`ed or `return`ed within the given `body` of statements
  */
@@ -228,7 +261,11 @@ const isValueAwaitedOrReturned = (
     }
 
     if (node.type === AST_NODE_TYPES.ReturnStatement) {
-      return isPromiseMethodThatUsesValue(node, identifier);
+      return (
+        isPromiseMethodThatUsesValue(node, identifier) ||
+        isValueAwaitedInExpression(identifier, node.argument) ||
+        isValueExpectedToSettle(name, node.argument, context)
+      );
     }
 
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
@@ -236,28 +273,8 @@ const isValueAwaitedOrReturned = (
         return true;
       }
 
-      // the call we're interested in might itself be awaited
-      const expression =
-        node.expression.type === AST_NODE_TYPES.AwaitExpression
-          ? node.expression.argument
-          : node.expression;
-
-      if (expression.type === AST_NODE_TYPES.CallExpression) {
-        const jestFnCall = parseJestFnCall(expression, context);
-
-        if (
-          jestFnCall?.type === 'expect' &&
-          jestFnCall.head.node.parent.type === AST_NODE_TYPES.CallExpression &&
-          jestFnCall.head.node.parent.arguments.length > 0 &&
-          isIdentifier(jestFnCall.head.node.parent.arguments[0], name) &&
-          jestFnCall.members.some(m => {
-            const v = getAccessorValue(m);
-
-            return v === ModifierName.resolves || v === ModifierName.rejects;
-          })
-        ) {
-          return true;
-        }
+      if (isValueExpectedToSettle(name, node.expression, context)) {
+        return true;
       }
 
       // (re)assignment changes the runtime value, so if we've not found an
