@@ -140,8 +140,16 @@ const isCallOptional = (call: TSESTree.CallExpression): boolean => {
 
   while (
     node.type === AST_NODE_TYPES.CallExpression ||
-    node.type === AST_NODE_TYPES.MemberExpression
+    node.type === AST_NODE_TYPES.MemberExpression ||
+    node.type === AST_NODE_TYPES.TSNonNullExpression
   ) {
+    // non-null assertions don't exist at runtime, so they don't end the chain
+    if (node.type === AST_NODE_TYPES.TSNonNullExpression) {
+      node = node.expression;
+
+      continue;
+    }
+
     if (node.optional) {
       return true;
     }
@@ -188,6 +196,15 @@ const isValueAwaitedInExpression = (
           isValueAwaitedInExpression(identifier, arg),
         ))
     );
+  }
+
+  // type assertions don't exist at runtime
+  if (
+    expression?.type === AST_NODE_TYPES.TSAsExpression ||
+    expression?.type === AST_NODE_TYPES.TSTypeAssertion ||
+    expression?.type === AST_NODE_TYPES.TSNonNullExpression
+  ) {
+    return isValueAwaitedInExpression(identifier, expression.expression);
   }
 
   if (expression?.type === AST_NODE_TYPES.SpreadElement) {
