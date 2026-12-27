@@ -179,6 +179,10 @@ const isValueAwaitedInExpression = (
     );
   }
 
+  if (expression?.type === AST_NODE_TYPES.SpreadElement) {
+    return isValueAwaitedInExpression(identifier, expression.argument);
+  }
+
   if (expression?.type === AST_NODE_TYPES.ArrayExpression) {
     return expression.elements.some(element =>
       isValueAwaitedInExpression(identifier, element),
