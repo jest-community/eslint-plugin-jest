@@ -248,14 +248,20 @@ const isValueAwaitedOrReturned = (
     }
 
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
+      // the call we're interested in might itself be awaited
+      const expression =
+        node.expression.type === AST_NODE_TYPES.AwaitExpression
+          ? node.expression.argument
+          : node.expression;
+
       // it's possible that we're awaiting the value as an argument
-      if (node.expression.type === AST_NODE_TYPES.CallExpression) {
-        if (isValueAwaitedInArguments(name, node.expression)) {
+      if (expression.type === AST_NODE_TYPES.CallExpression) {
+        if (isValueAwaitedInArguments(name, expression)) {
           return true;
         }
 
-        const leftMostCall = getLeftMostCallExpression(node.expression);
-        const jestFnCall = parseJestFnCall(node.expression, context);
+        const leftMostCall = getLeftMostCallExpression(expression);
+        const jestFnCall = parseJestFnCall(expression, context);
 
         if (
           jestFnCall?.type === 'expect' &&
