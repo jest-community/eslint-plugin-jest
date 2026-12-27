@@ -57,6 +57,16 @@ ruleTester.run('no-confusing-set-timeout', rule, {
         it('A.2', async () => { await new Promise(resolve => { setTimeout(resolve, 10000).unref(); });});
       });
     `,
+    {
+      code: dedent`
+        const { handler } = require('dep/mod');
+        jest.setTimeout(800);
+        describe('A', () => {
+          it('A.1', () => {});
+        });
+      `,
+      parserOptions: { sourceType: 'commonjs' },
+    },
     dedent`
       jest.setTimeout(1000);
       window.setTimeout(60000);
@@ -80,6 +90,21 @@ ruleTester.run('no-confusing-set-timeout', rule, {
     `,
   ],
   invalid: [
+    {
+      code: dedent`
+        function setup() {
+          jest.setTimeout(1000);
+        }
+      `,
+      parserOptions: { sourceType: 'commonjs' },
+      errors: [
+        {
+          messageId: 'globalSetTimeout',
+          line: 2,
+          column: 3,
+        },
+      ],
+    },
     {
       code: dedent`
         jest.setTimeout(1000);

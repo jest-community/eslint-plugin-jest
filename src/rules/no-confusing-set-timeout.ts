@@ -1,3 +1,4 @@
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import {
   type ParsedJestFnCall,
   createRule,
@@ -48,9 +49,11 @@ export default createRule({
           return;
         }
 
-        if (
-          !['global', 'module'].includes(context.sourceCode.getScope(node).type)
-        ) {
+        const { block } = context.sourceCode.getScope(node);
+
+        // the top-level scope of CommonJS files is a function scope, so we
+        // check what the scope belongs to rather than what type it is
+        if (block.type !== AST_NODE_TYPES.Program) {
           context.report({ messageId: 'globalSetTimeout', node });
         }
 
