@@ -270,8 +270,85 @@ ruleTester.run('prefer-hooks-in-order', rule, {
         });
       });
     `,
+    dedent`
+      const withCleanup = () => {
+        afterAll(() => {});
+      };
+      const withSetup = () => {
+        beforeAll(() => {});
+      };
+    `,
+    dedent`
+      if (withCleanup) {
+        afterEach(() => {});
+      } else {
+        beforeEach(() => {});
+      }
+    `,
+    dedent`
+      afterAll(() => {});
+      const server = new Server();
+      beforeAll(() => {});
+    `,
+    dedent`
+      afterAll(() => {});
+      const name = 'server';
+      beforeAll(() => {});
+    `,
+    dedent`
+      afterAll(() => {});
+      const getName = () => 'server';
+      beforeAll(() => {});
+    `,
+    dedent`
+      afterAll(() => {});
+      const getServer = () => createServer();
+      beforeAll(() => {});
+    `,
+    dedent`
+      switch (mode) {
+        case 'cleanup':
+          afterAll(() => {});
+        case 'setup':
+          beforeAll(() => {});
+      }
+    `,
   ],
   invalid: [
+    {
+      code: dedent`
+        switch (mode) {
+          case 'db':
+            afterAll(() => {});
+            beforeAll(() => {});
+            break;
+        }
+      `,
+      errors: [
+        {
+          messageId: 'reorderHooks',
+          data: { currentHook: 'beforeAll', previousHook: 'afterAll' },
+          column: 5,
+          line: 4,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        if (withDatabase) {
+          afterAll(() => {});
+          beforeAll(() => {});
+        }
+      `,
+      errors: [
+        {
+          messageId: 'reorderHooks',
+          data: { currentHook: 'beforeAll', previousHook: 'afterAll' },
+          column: 3,
+          line: 3,
+        },
+      ],
+    },
     {
       code: dedent`
         const withDatabase = () => {
