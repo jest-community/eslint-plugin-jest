@@ -1,3 +1,9 @@
+## [29.18.13](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.12...v29.18.13) (2026-12-27)
+
+### Bug Fixes
+
+* only parse the outermost call in an `expect` chain as the `expect` ([#2107](https://github.com/jest-community/eslint-plugin-jest/issues/2107)) ([1d26975](https://github.com/jest-community/eslint-plugin-jest/commit/1d2697595349a75f70e12c588ff11f72910a23ac))
+
 ## [29.18.12](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.11...v29.18.12) (2026-12-27)
 
 ### Bug Fixes
