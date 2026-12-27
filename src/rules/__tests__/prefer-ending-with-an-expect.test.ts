@@ -123,6 +123,38 @@ ruleTester.run('prefer-ending-with-an-expect', rule, {
       `,
       parserOptions: { ecmaVersion: 2017 },
     },
+    dedent`
+      it('is a complete test', () => {
+        const container = render(Greeter);
+
+        expect(container).toBeDefined();
+
+        container.setProp('name', 'Bob');
+
+        return expect(container.toHTML()).resolves.toContain('Hello Bob!');
+      });
+    `,
+    dedent`
+      it('is a complete test', function () {
+        return expect(fetchData()).rejects.toThrow('error');
+      });
+    `,
+    {
+      code: dedent`
+        it('is a complete test', async () => {
+          return await expect(fetchData()).resolves.toBe('peanut butter');
+        });
+      `,
+      parserOptions: { ecmaVersion: 2017 },
+    },
+    {
+      code: dedent`
+        it('responds with json', () => {
+          return request(app).get('/user').expect(200);
+        });
+      `,
+      options: [{ assertFunctionNames: ['expect', 'request.**.expect'] }],
+    },
     {
       code: dedent`
         describe('GET /user', function () {
@@ -242,6 +274,30 @@ ruleTester.run('prefer-ending-with-an-expect', rule, {
     },
     {
       code: 'it("should pass", () => somePromise().then(() => expect(true).toBeDefined()))',
+      errors: [
+        {
+          messageId: 'mustEndWithExpect',
+          line: 1,
+          column: 1,
+          endLine: 1,
+          endColumn: 3,
+        },
+      ],
+    },
+    {
+      code: 'it("should fail", () => { return somePromise().then(() => expect(true).toBeDefined()); })',
+      errors: [
+        {
+          messageId: 'mustEndWithExpect',
+          line: 1,
+          column: 1,
+          endLine: 1,
+          endColumn: 3,
+        },
+      ],
+    },
+    {
+      code: 'it("should fail", () => { expect(true).toBeDefined(); return; })',
       errors: [
         {
           messageId: 'mustEndWithExpect',
