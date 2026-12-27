@@ -1537,6 +1537,25 @@ ruleTester.run('valid-expect-in-promise', rule, {
         { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
       ],
     },
+    ...['||=', '&&=', '??='].map(operator => ({
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          value ${operator} await promise;
+        });
+      `,
+      parserOptions: { ecmaVersion: 2021 as const },
+      errors: [
+        {
+          column: 9,
+          endColumn: 5,
+          messageId: 'expectInFloatingPromise' as const,
+        },
+      ],
+    })),
     {
       code: dedent`
         test('later return', async () => {

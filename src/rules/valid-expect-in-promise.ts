@@ -150,6 +150,19 @@ const isValueAwaitedInElements = (
 
 /**
  * Attempts to determine if the runtime value represented by the given `identifier`
+ * is `await`ed by the given expression, either directly, via a `Promise` method,
+ * or as an element of an array
+ */
+const isValueAwaitedInExpression = (
+  identifier: TSESTree.Identifier,
+  expression: TSESTree.Expression | null,
+): boolean =>
+  isValueAwaitedInElements(identifier.name, [expression]) ||
+  (expression?.type === AST_NODE_TYPES.AwaitExpression &&
+    isPromiseMethodThatUsesValue(expression, identifier));
+
+/**
+ * Attempts to determine if the runtime value represented by the given `identifier`
  * is `await`ed as an argument along the given call expression
  */
 const isValueAwaitedInArguments = (
@@ -221,21 +234,13 @@ const isValueAwaitedOrReturned = (
       return isPromiseMethodThatUsesValue(node, identifier);
     }
 
-    if (node.type === AST_NODE_TYPES.VariableDeclaration) {
-      const inits = node.declarations.map(d => d.init);
-
-      if (isValueAwaitedInElements(name, inits)) {
-        return true;
-      }
-
-      for (const init of inits) {
-        if (
-          init?.type === AST_NODE_TYPES.AwaitExpression &&
-          isPromiseMethodThatUsesValue(init, identifier)
-        ) {
-          return true;
-        }
-      }
+    if (
+      node.type === AST_NODE_TYPES.VariableDeclaration &&
+      node.declarations.some(d =>
+        isValueAwaitedInExpression(identifier, d.init),
+      )
+    ) {
+      return true;
     }
 
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
@@ -281,11 +286,11 @@ const isValueAwaitedOrReturned = (
             ? node.expression.right.expression
             : node.expression.right;
 
-        // check if we're assigning the result of awaiting
+        // check if we're assigning the result of awaiting, ignoring logical
+        // assignments since they might not evaluate their right side
         if (
-          isValueAwaitedInElements(name, [right]) ||
-          (right.type === AST_NODE_TYPES.AwaitExpression &&
-            isPromiseMethodThatUsesValue(right, identifier))
+          !['||=', '&&=', '??='].includes(node.expression.operator) &&
+          isValueAwaitedInExpression(identifier, right)
         ) {
           return true;
         }
