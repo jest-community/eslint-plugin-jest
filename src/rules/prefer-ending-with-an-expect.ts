@@ -52,6 +52,10 @@ function getLastStatement(fn: FunctionExpression): TSESTree.Node | null {
       return lastStatement.expression;
     }
 
+    if (lastStatement.type === AST_NODE_TYPES.ReturnStatement) {
+      return lastStatement.argument;
+    }
+
     return lastStatement;
   }
 
