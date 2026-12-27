@@ -659,6 +659,60 @@ ruleTester.run('valid-expect-in-promise', rule, {
           expect(value).toBe('red');
         });
 
+        return expect(promise).resolves.toBe(1);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        return expect(promise).rejects.not.toBe(1);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        return await expect(promise).resolves.toBe(1);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        return await promise;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        return foo(await promise);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        return (await promise).data;
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
         (await promise).foo();
       });
     `,
@@ -1846,6 +1900,48 @@ ruleTester.run('valid-expect-in-promise', rule, {
         });
       `,
       parserOptions: { ecmaVersion: 2020 },
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          return expect(anotherPromise).resolves.toBe(1);
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          return expect(promise).toBe(1);
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          return foo(await anotherPromise);
+        });
+      `,
       errors: [
         { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
       ],
