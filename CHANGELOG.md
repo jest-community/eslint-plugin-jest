@@ -1,3 +1,9 @@
+## [29.18.14](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.13...v29.18.14) (2026-12-27)
+
+### Bug Fixes
+
+* **prefer-hooks-in-order:** only compare consecutive hooks within the same block ([#2108](https://github.com/jest-community/eslint-plugin-jest/issues/2108)) ([21ccd1d](https://github.com/jest-community/eslint-plugin-jest/commit/21ccd1dda39d353ef4a76ed91d6d539c9aaa9b38))
+
 ## [29.18.13](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.12...v29.18.13) (2026-12-27)
 
 ### Bug Fixes
