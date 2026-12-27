@@ -654,6 +654,66 @@ ruleTester.run('valid-expect-in-promise', rule, {
       parserOptions: { ecmaVersion: 2020 },
     },
     dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = foo(await promise);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        value = foo(await promise).bar();
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = await foo(await promise);
+      });
+    `,
+    dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+          expect(value).toBe('red');
+        });
+
+        const value = (await promise).data.trim();
+      });
+    `,
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = (await promise)?.trim();
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = foo(await promise)?.bar();
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+    },
+    dedent`
       it('is a test', async () => {
         const promise = somePromise().then(response => {
           expect(response).toHaveProperty('data');
@@ -1699,6 +1759,50 @@ ruleTester.run('valid-expect-in-promise', rule, {
       `,
       errors: [
         { column: 9, endColumn: 7, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = foo(await anotherPromise);
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          value = foo?.(await promise);
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+            expect(value).toBe('red');
+          });
+
+          const value = foo?.bar(await promise);
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+      errors: [
+        { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
       ],
     },
     ...['||=', '&&=', '??='].map(operator => ({
