@@ -34,8 +34,11 @@ expect(files.length).toEqual(1);
 expect(files.length).toStrictEqual(1);
 ```
 
-The following pattern is not warning:
+The following patterns are not warnings:
 
 ```js
 expect(files).toHaveLength(1);
+
+// not a standard length, as those are always numbers
+expect(track.length).toBe('3:45');
 ```
