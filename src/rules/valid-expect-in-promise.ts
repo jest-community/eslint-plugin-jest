@@ -121,34 +121,6 @@ const isPromiseMethodThatUsesValue = (
 };
 
 /**
- * Attempts to determine if the runtime value represented by the given `identifier`
- * is `await`ed within the given array of elements
- */
-const isValueAwaitedInElements = (
-  name: string,
-  elements:
-    TSESTree.ArrayExpression['elements'] | TSESTree.CallExpression['arguments'],
-): boolean => {
-  for (const element of elements) {
-    if (
-      element?.type === AST_NODE_TYPES.AwaitExpression &&
-      isIdentifier(element.argument, name)
-    ) {
-      return true;
-    }
-
-    if (
-      element?.type === AST_NODE_TYPES.ArrayExpression &&
-      isValueAwaitedInElements(name, element.elements)
-    ) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
-/**
  * Checks if the given call might be skipped due to optional chaining, meaning
  * its arguments might not be evaluated
  */
@@ -178,7 +150,7 @@ const isCallOptional = (call: TSESTree.CallExpression): boolean => {
  */
 const isValueAwaitedInExpression = (
   identifier: TSESTree.Identifier,
-  expression: TSESTree.Expression | null,
+  expression: TSESTree.Expression | TSESTree.SpreadElement | null,
 ): boolean => {
   if (expression?.type === AST_NODE_TYPES.AssignmentExpression) {
     // logical assignments might not evaluate their right side
@@ -201,67 +173,23 @@ const isValueAwaitedInExpression = (
     return (
       isValueAwaitedInExpression(identifier, expression.callee) ||
       (!isCallOptional(expression) &&
-        isValueAwaitedInElements(identifier.name, expression.arguments))
+        expression.arguments.some(arg =>
+          isValueAwaitedInExpression(identifier, arg),
+        ))
+    );
+  }
+
+  if (expression?.type === AST_NODE_TYPES.ArrayExpression) {
+    return expression.elements.some(element =>
+      isValueAwaitedInExpression(identifier, element),
     );
   }
 
   return (
-    isValueAwaitedInElements(identifier.name, [expression]) ||
-    (expression?.type === AST_NODE_TYPES.AwaitExpression &&
-      (isPromiseMethodThatUsesValue(expression, identifier) ||
-        isValueAwaitedInExpression(identifier, expression.argument)))
+    expression?.type === AST_NODE_TYPES.AwaitExpression &&
+    (isPromiseMethodThatUsesValue(expression, identifier) ||
+      isValueAwaitedInExpression(identifier, expression.argument))
   );
-};
-
-/**
- * Attempts to determine if the runtime value represented by the given `identifier`
- * is `await`ed as an argument along the given call expression
- */
-const isValueAwaitedInArguments = (
-  name: string,
-  call: TSESTree.CallExpression,
-): boolean => {
-  let node: TSESTree.Node = call;
-
-  while (node) {
-    if (node.type === AST_NODE_TYPES.CallExpression) {
-      if (isValueAwaitedInElements(name, node.arguments)) {
-        return true;
-      }
-
-      node = node.callee;
-    }
-
-    if (node.type !== AST_NODE_TYPES.MemberExpression) {
-      break;
-    }
-
-    node = node.object;
-  }
-
-  return false;
-};
-
-const getLeftMostCallExpression = (
-  call: TSESTree.CallExpression,
-): TSESTree.CallExpression => {
-  let leftMostCallExpression: TSESTree.CallExpression = call;
-  let node: TSESTree.Node = call;
-
-  while (node) {
-    if (node.type === AST_NODE_TYPES.CallExpression) {
-      leftMostCallExpression = node;
-      node = node.callee;
-    }
-
-    if (node.type !== AST_NODE_TYPES.MemberExpression) {
-      break;
-    }
-
-    node = node.object;
-  }
-
-  return leftMostCallExpression;
 };
 
 /**
@@ -300,53 +228,37 @@ const isValueAwaitedOrReturned = (
     }
 
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
+      if (isValueAwaitedInExpression(identifier, node.expression)) {
+        return true;
+      }
+
       // the call we're interested in might itself be awaited
       const expression =
         node.expression.type === AST_NODE_TYPES.AwaitExpression
           ? node.expression.argument
           : node.expression;
 
-      // it's possible that we're awaiting the value as an argument
       if (expression.type === AST_NODE_TYPES.CallExpression) {
-        if (isValueAwaitedInArguments(name, expression)) {
-          return true;
-        }
-
-        const leftMostCall = getLeftMostCallExpression(expression);
         const jestFnCall = parseJestFnCall(expression, context);
 
         if (
           jestFnCall?.type === 'expect' &&
-          leftMostCall.arguments.length > 0 &&
-          isIdentifier(leftMostCall.arguments[0], name)
+          jestFnCall.head.node.parent.type === AST_NODE_TYPES.CallExpression &&
+          jestFnCall.head.node.parent.arguments.length > 0 &&
+          isIdentifier(jestFnCall.head.node.parent.arguments[0], name) &&
+          jestFnCall.members.some(m => {
+            const v = getAccessorValue(m);
+
+            return v === ModifierName.resolves || v === ModifierName.rejects;
+          })
         ) {
-          if (
-            jestFnCall.members.some(m => {
-              const v = getAccessorValue(m);
-
-              return v === ModifierName.resolves || v === ModifierName.rejects;
-            })
-          ) {
-            return true;
-          }
+          return true;
         }
-      }
-
-      if (
-        node.expression.type === AST_NODE_TYPES.AwaitExpression &&
-        isPromiseMethodThatUsesValue(node.expression, identifier)
-      ) {
-        return true;
       }
 
       // (re)assignment changes the runtime value, so if we've not found an
       // await or return already we act as if we've reached the end of the body
       if (node.expression.type === AST_NODE_TYPES.AssignmentExpression) {
-        // check if we're assigning the result of awaiting
-        if (isValueAwaitedInExpression(identifier, node.expression)) {
-          return true;
-        }
-
         // if we're in an optional chain, use the chain's expression
         const right =
           node.expression.right.type === AST_NODE_TYPES.ChainExpression
