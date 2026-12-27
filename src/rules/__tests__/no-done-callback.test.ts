@@ -28,6 +28,18 @@ ruleTester.run('no-done-callback', rule, {
     'afterAll(() => {})',
     'afterAll(async function () {})',
     'afterAll(async function () {}, 5)',
+    {
+      code: 'beforeEach(function (this: { value: number }) { this.value = 1; })',
+      parser: require.resolve('@typescript-eslint/parser'),
+    },
+    {
+      code: 'test("something", function (this: { value: number }) { expect(this.value).toBe(1); })',
+      parser: require.resolve('@typescript-eslint/parser'),
+    },
+    {
+      code: 'test.each``("something", function (this: { value: number }, { a, b }) {})',
+      parser: require.resolve('@typescript-eslint/parser'),
+    },
   ],
   invalid: [
     {
@@ -536,6 +548,49 @@ ruleTester.run('no-done-callback', rule, {
               data: { callback: 'done' },
               output:
                 'it.each``("something", (row /* the test data */) => new Promise(done => check(row, done)))',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'test("something", function (this: { value: number }, done) { done(); })',
+      parser: require.resolve('@typescript-eslint/parser'),
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 54,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'test("something", function (this: { value: number }) {return new Promise(done => { done(); })})',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'afterEach(async function (this: { value: number }, done) { done(); })',
+      parser: require.resolve('@typescript-eslint/parser'),
+      errors: [{ messageId: 'useAwaitInsteadOfCallback', line: 1, column: 52 }],
+    },
+    {
+      code: 'test.each``("something", function (this: { value: number }, { a, b }, done) { done(); })',
+      parser: require.resolve('@typescript-eslint/parser'),
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 71,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'test.each``("something", function (this: { value: number }, { a, b }) {return new Promise(done => { done(); })})',
             },
           ],
         },
