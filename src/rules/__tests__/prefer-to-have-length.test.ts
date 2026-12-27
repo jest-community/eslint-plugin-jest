@@ -22,6 +22,7 @@ ruleTester.run('prefer-to-have-length', rule, {
     `expect(user.getUserName(5)).resolves.toEqual('Paul')`,
     `expect(user.getUserName(5)).rejects.toEqual('Paul')`,
     'expect(a);',
+    'class A extends B { check() { expect(super.length).toBe(1); } }',
   ],
 
   invalid: [
