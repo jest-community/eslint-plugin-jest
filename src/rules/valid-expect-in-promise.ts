@@ -87,19 +87,30 @@ const isPromiseMethodThatUsesValue = (
   identifier: TSESTree.Identifier,
 ): boolean => {
   const { name } = identifier;
+  let { argument } = node;
 
-  if (node.argument === null) {
+  if (argument === null) {
     return false;
   }
 
+  // if we're in an optional chain, use the chain's expression
+  if (argument.type === AST_NODE_TYPES.ChainExpression) {
+    argument = argument.expression;
+  }
+
+  // chaining off a promise also waits for that promise
+  while (isPromiseChainCall(argument)) {
+    argument = argument.callee.object;
+  }
+
   if (
-    node.argument.type === AST_NODE_TYPES.CallExpression &&
-    node.argument.arguments.length > 0
+    argument.type === AST_NODE_TYPES.CallExpression &&
+    argument.arguments.length > 0
   ) {
-    const nodeName = getNodeName(node.argument);
+    const nodeName = getNodeName(argument);
 
     if (['Promise.all', 'Promise.allSettled'].includes(nodeName as string)) {
-      const [firstArg] = node.argument.arguments;
+      const [firstArg] = argument.arguments;
 
       if (
         firstArg.type === AST_NODE_TYPES.ArrayExpression &&
@@ -111,13 +122,13 @@ const isPromiseMethodThatUsesValue = (
 
     if (
       ['Promise.resolve', 'Promise.reject'].includes(nodeName as string) &&
-      node.argument.arguments.length === 1
+      argument.arguments.length === 1
     ) {
-      return isIdentifier(node.argument.arguments[0], name);
+      return isIdentifier(argument.arguments[0], name);
     }
   }
 
-  return isIdentifier(node.argument, name);
+  return isIdentifier(argument, name);
 };
 
 /**
