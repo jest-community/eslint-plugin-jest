@@ -150,6 +150,19 @@ const isValueAwaitedInElements = (
 
 /**
  * Attempts to determine if the runtime value represented by the given `identifier`
+ * is `await`ed by the given expression, either directly, via a `Promise` method,
+ * or as an element of an array
+ */
+const isValueAwaitedInExpression = (
+  identifier: TSESTree.Identifier,
+  expression: TSESTree.Expression | null,
+): boolean =>
+  isValueAwaitedInElements(identifier.name, [expression]) ||
+  (expression?.type === AST_NODE_TYPES.AwaitExpression &&
+    isPromiseMethodThatUsesValue(expression, identifier));
+
+/**
+ * Attempts to determine if the runtime value represented by the given `identifier`
  * is `await`ed as an argument along the given call expression
  */
 const isValueAwaitedInArguments = (
@@ -211,6 +224,19 @@ const isValueAwaitedOrReturned = (
   const { name } = identifier;
 
   for (const node of body) {
+    // check each declarator's position rather than the whole declaration, since
+    // the value could be awaited later in the same declaration that created it
+    if (
+      node.type === AST_NODE_TYPES.VariableDeclaration &&
+      node.declarations.some(
+        d =>
+          d.range[0] > identifier.range[0] &&
+          isValueAwaitedInExpression(identifier, d.init),
+      )
+    ) {
+      return true;
+    }
+
     // skip all nodes that are before this identifier, because they'd probably
     // be affecting a different runtime value (e.g. due to reassignment)
     if (node.range[0] <= identifier.range[0]) {
@@ -258,6 +284,21 @@ const isValueAwaitedOrReturned = (
       // (re)assignment changes the runtime value, so if we've not found an
       // await or return already we act as if we've reached the end of the body
       if (node.expression.type === AST_NODE_TYPES.AssignmentExpression) {
+        // if we're in an optional chain, use the chain's expression
+        const right =
+          node.expression.right.type === AST_NODE_TYPES.ChainExpression
+            ? node.expression.right.expression
+            : node.expression.right;
+
+        // check if we're assigning the result of awaiting, ignoring logical
+        // assignments since they might not evaluate their right side
+        if (
+          !['||=', '&&=', '??='].includes(node.expression.operator) &&
+          isValueAwaitedInExpression(identifier, right)
+        ) {
+          return true;
+        }
+
         const { left } = node.expression;
 
         // assigning to a property or to another variable leaves ours as it was
@@ -268,12 +309,6 @@ const isValueAwaitedOrReturned = (
         ) {
           continue;
         }
-
-        // if we're in an optional chain, use the chain's expression
-        const right =
-          node.expression.right.type === AST_NODE_TYPES.ChainExpression
-            ? node.expression.right.expression
-            : node.expression.right;
 
         // unless we're assigning to the same identifier, in which case
         // we might be chaining off the existing promise value
