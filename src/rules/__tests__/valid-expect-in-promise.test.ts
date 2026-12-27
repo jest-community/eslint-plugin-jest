@@ -548,6 +548,14 @@ ruleTester.run('valid-expect-in-promise', rule, {
       });
     `,
     dedent`
+      test('later return', async () => {
+        const promise = something().then(value => {
+            expect(value).toBe('red');
+          }),
+          value = await promise;
+      });
+    `,
+    dedent`
       it('is a test', async () => {
         const promise = somePromise().then(response => {
           expect(response).toHaveProperty('data');
@@ -1535,6 +1543,19 @@ ruleTester.run('valid-expect-in-promise', rule, {
       `,
       errors: [
         { column: 9, endColumn: 5, messageId: 'expectInFloatingPromise' },
+      ],
+    },
+    {
+      code: dedent`
+        test('later return', async () => {
+          const promise = something().then(value => {
+              expect(value).toBe('red');
+            }),
+            value = await anotherPromise;
+        });
+      `,
+      errors: [
+        { column: 9, endColumn: 7, messageId: 'expectInFloatingPromise' },
       ],
     },
     ...['||=', '&&=', '??='].map(operator => ({

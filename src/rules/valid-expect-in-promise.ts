@@ -224,6 +224,19 @@ const isValueAwaitedOrReturned = (
   const { name } = identifier;
 
   for (const node of body) {
+    // check each declarator's position rather than the whole declaration, since
+    // the value could be awaited later in the same declaration that created it
+    if (
+      node.type === AST_NODE_TYPES.VariableDeclaration &&
+      node.declarations.some(
+        d =>
+          d.range[0] > identifier.range[0] &&
+          isValueAwaitedInExpression(identifier, d.init),
+      )
+    ) {
+      return true;
+    }
+
     // skip all nodes that are before this identifier, because they'd probably
     // be affecting a different runtime value (e.g. due to reassignment)
     if (node.range[0] <= identifier.range[0]) {
@@ -232,15 +245,6 @@ const isValueAwaitedOrReturned = (
 
     if (node.type === AST_NODE_TYPES.ReturnStatement) {
       return isPromiseMethodThatUsesValue(node, identifier);
-    }
-
-    if (
-      node.type === AST_NODE_TYPES.VariableDeclaration &&
-      node.declarations.some(d =>
-        isValueAwaitedInExpression(identifier, d.init),
-      )
-    ) {
-      return true;
     }
 
     if (node.type === AST_NODE_TYPES.ExpressionStatement) {
