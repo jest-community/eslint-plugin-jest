@@ -149,10 +149,32 @@ const isValueAwaitedInElements = (
 };
 
 /**
+ * Checks if the given call might be skipped due to optional chaining, meaning
+ * its arguments might not be evaluated
+ */
+const isCallOptional = (call: TSESTree.CallExpression): boolean => {
+  let node: TSESTree.Node = call;
+
+  while (
+    node.type === AST_NODE_TYPES.CallExpression ||
+    node.type === AST_NODE_TYPES.MemberExpression
+  ) {
+    if (node.optional) {
+      return true;
+    }
+
+    node =
+      node.type === AST_NODE_TYPES.CallExpression ? node.callee : node.object;
+  }
+
+  return false;
+};
+
+/**
  * Attempts to determine if the runtime value represented by the given `identifier`
  * is `await`ed by the given expression, either directly, via a `Promise` method,
  * as an element of an array, as the value of a (possibly chained) assignment,
- * or as the object whose property is being accessed
+ * as an argument of a call, or as the object being accessed or called on
  */
 const isValueAwaitedInExpression = (
   identifier: TSESTree.Identifier,
@@ -175,10 +197,19 @@ const isValueAwaitedInExpression = (
     return isValueAwaitedInExpression(identifier, expression.object);
   }
 
+  if (expression?.type === AST_NODE_TYPES.CallExpression) {
+    return (
+      isValueAwaitedInExpression(identifier, expression.callee) ||
+      (!isCallOptional(expression) &&
+        isValueAwaitedInElements(identifier.name, expression.arguments))
+    );
+  }
+
   return (
     isValueAwaitedInElements(identifier.name, [expression]) ||
     (expression?.type === AST_NODE_TYPES.AwaitExpression &&
-      isPromiseMethodThatUsesValue(expression, identifier))
+      (isPromiseMethodThatUsesValue(expression, identifier) ||
+        isValueAwaitedInExpression(identifier, expression.argument)))
   );
 };
 
