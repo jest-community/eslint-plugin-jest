@@ -1,3 +1,17 @@
+## [29.18.7](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.6...v29.18.7) (2026-12-27)
+
+### Bug Fixes
+
+* **valid-expect-in-promise:** don't report promises `await`'d as arguments of a call ([#2091](https://github.com/jest-community/eslint-plugin-jest/issues/2091)) ([1048e11](https://github.com/jest-community/eslint-plugin-jest/commit/1048e1146c6656e0f416f08ffd82d275c1582a2f))
+* **valid-expect-in-promise:** don't report promises `await`'d as the object of a property access ([#2090](https://github.com/jest-community/eslint-plugin-jest/issues/2090)) ([af290d6](https://github.com/jest-community/eslint-plugin-jest/commit/af290d65516a76c7d435e7fe1cd6d262ae838cb6))
+* **valid-expect-in-promise:** don't report promises `await`'d in an assignment ([#2084](https://github.com/jest-community/eslint-plugin-jest/issues/2084)) ([747a874](https://github.com/jest-community/eslint-plugin-jest/commit/747a874c1b8900ed239f9683d0d0bfd83219bf18))
+* **valid-expect-in-promise:** don't report promises `await`'d in chained assignments ([#2089](https://github.com/jest-community/eslint-plugin-jest/issues/2089)) ([333e5df](https://github.com/jest-community/eslint-plugin-jest/commit/333e5df1d3403c374ef15ba8b695de5981caec27))
+* **valid-expect-in-promise:** don't report promises `await`'d or expected to settle in a `return` ([#2093](https://github.com/jest-community/eslint-plugin-jest/issues/2093)) ([a3de390](https://github.com/jest-community/eslint-plugin-jest/commit/a3de390ba795c8ef37e945aaa33658707a502d60))
+* **valid-expect-in-promise:** don't report promises `await`'d or returned with further chaining ([#2094](https://github.com/jest-community/eslint-plugin-jest/issues/2094)) ([221beb9](https://github.com/jest-community/eslint-plugin-jest/commit/221beb91bdd2b2e9ac63c0f76cd4611aa9d9dacf))
+* **valid-expect-in-promise:** don't report promises `await`'d within nested expressions ([#2092](https://github.com/jest-community/eslint-plugin-jest/issues/2092)) ([9b83bd5](https://github.com/jest-community/eslint-plugin-jest/commit/9b83bd514587742e4340cefd39e685eb0ecfc4c7))
+* **valid-expect-in-promise:** don't report promises `await`'d within TypeScript type assertions ([#2096](https://github.com/jest-community/eslint-plugin-jest/issues/2096)) ([62e9f23](https://github.com/jest-community/eslint-plugin-jest/commit/62e9f2348e8dc34a689e1fcbcd4dda98ea3bbec0))
+* **valid-expect-in-promise:** don't report promises used within an `await`'d call ([#2087](https://github.com/jest-community/eslint-plugin-jest/issues/2087)) ([899fdbf](https://github.com/jest-community/eslint-plugin-jest/commit/899fdbf677d9166a080fafdb9f090c074afa4508))
+
 ## [29.18.6](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.5...v29.18.6) (2026-12-26)
 
 ### Bug Fixes
