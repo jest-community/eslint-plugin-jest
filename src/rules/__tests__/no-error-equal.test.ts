@@ -99,8 +99,39 @@ ruleTester.run('no-error-equal', requireRule(false), {
     `,
     '<T = Error>(v) => expect(v as T).toEqual(new Error())',
     'expect(new AggregateError()).toBe(0)',
+    'expect(Promise.resolve(1)).resolves.toEqual(1)',
+    'expect(Promise.resolve(new Error())).resolves.toBe(1)',
+    'expect(Promise.resolve(new Error())).toEqual(1)',
+    dedent`
+      declare const notReallyThenable: { then(): void };
+
+      expect(notReallyThenable).resolves.toEqual(1);
+    `,
+    // the type that a promise rejects with is not known
+    'expect(Promise.reject(new Error())).rejects.toEqual(new Error())',
+    'expect(Promise.resolve(new Error())).rejects.toEqual(1)',
   ]),
   invalid: withFixtureFilename([
+    {
+      code: dedent`
+        class MyError extends Error {}
+
+        declare function buildError(): Promise<MyError>;
+
+        expect(Promise.resolve(new Error())).resolves.toEqual(new Error());
+        expect(buildError()).resolves.not.toStrictEqual(new Error());
+      `,
+      errors: [
+        {
+          messageId: 'equalError',
+          line: 5,
+        },
+        {
+          messageId: 'equalError',
+          line: 6,
+        },
+      ],
+    },
     {
       code: 'expect(new Error("hello world")).toEqual(new Error("hello world"))',
       errors: [
