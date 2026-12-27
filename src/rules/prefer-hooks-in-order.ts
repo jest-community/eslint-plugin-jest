@@ -57,6 +57,7 @@ export default createRule({
     return {
       Program: node => checkStatements(node.body),
       BlockStatement: node => checkStatements(node.body),
+      SwitchCase: node => checkStatements(node.consequent),
     };
   },
 });

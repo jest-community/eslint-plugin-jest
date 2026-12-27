@@ -305,8 +305,34 @@ ruleTester.run('prefer-hooks-in-order', rule, {
       const getServer = () => createServer();
       beforeAll(() => {});
     `,
+    dedent`
+      switch (mode) {
+        case 'cleanup':
+          afterAll(() => {});
+        case 'setup':
+          beforeAll(() => {});
+      }
+    `,
   ],
   invalid: [
+    {
+      code: dedent`
+        switch (mode) {
+          case 'db':
+            afterAll(() => {});
+            beforeAll(() => {});
+            break;
+        }
+      `,
+      errors: [
+        {
+          messageId: 'reorderHooks',
+          data: { currentHook: 'beforeAll', previousHook: 'afterAll' },
+          column: 5,
+          line: 4,
+        },
+      ],
+    },
     {
       code: dedent`
         if (withDatabase) {
