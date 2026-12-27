@@ -1,3 +1,9 @@
+## [29.18.10](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.9...v29.18.10) (2026-12-27)
+
+### Bug Fixes
+
+* **no-hooks:** validate hook names in `allow` option ([#2100](https://github.com/jest-community/eslint-plugin-jest/issues/2100)) ([1fcef4d](https://github.com/jest-community/eslint-plugin-jest/commit/1fcef4d55299b1854507f5b253f9daa6d3d9aa64))
+
 ## [29.18.9](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.8...v29.18.9) (2026-12-27)
 
 ### Bug Fixes
