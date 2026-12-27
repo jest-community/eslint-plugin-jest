@@ -42,6 +42,8 @@ export default createRule({
         if (
           !EqualityMatcher.hasOwnProperty(getAccessorValue(matcher)) ||
           argument?.type !== AST_NODE_TYPES.MemberExpression ||
+          // "super" cannot be used as a value on its own
+          argument.object.type === AST_NODE_TYPES.Super ||
           (argument.computed &&
             argument.property.type === AST_NODE_TYPES.Identifier) ||
           !isSupportedAccessor(argument.property, 'length')
