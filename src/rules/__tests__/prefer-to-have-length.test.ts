@@ -32,6 +32,16 @@ ruleTester.run('prefer-to-have-length', rule, {
       errors: [{ messageId: 'useToHaveLength' }],
     },
     {
+      code: '(expect(files.length)).toBe(1);',
+      output: '(expect(files)).toHaveLength(1);',
+      errors: [{ messageId: 'useToHaveLength', column: 24, line: 1 }],
+    },
+    {
+      code: '(expect(files.length).not).toBe(1);',
+      output: '(expect(files).not).toHaveLength(1);',
+      errors: [{ messageId: 'useToHaveLength', column: 28, line: 1 }],
+    },
+    {
       code: 'expect(files[ "length" ]).toBe(1);',
       output: 'expect(files).toHaveLength(1);',
       errors: [{ messageId: 'useToHaveLength' }],
@@ -64,17 +74,17 @@ ruleTester.run('prefer-to-have-length', rule, {
     },
     {
       code: 'expect(files["length"])["toBe"](1);',
-      output: 'expect(files).toHaveLength(1);',
+      output: `expect(files)['toHaveLength'](1);`,
       errors: [{ messageId: 'useToHaveLength', column: 25, line: 1 }],
     },
     {
       code: 'expect(files["length"]).not["toBe"](1);',
-      output: 'expect(files).not.toHaveLength(1);',
+      output: `expect(files).not['toHaveLength'](1);`,
       errors: [{ messageId: 'useToHaveLength', column: 29, line: 1 }],
     },
     {
       code: 'expect(files["length"])["not"]["toBe"](1);',
-      output: 'expect(files)["not"].toHaveLength(1);',
+      output: `expect(files)["not"]['toHaveLength'](1);`,
       errors: [{ messageId: 'useToHaveLength', column: 32, line: 1 }],
     },
     {
