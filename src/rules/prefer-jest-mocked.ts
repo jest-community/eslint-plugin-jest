@@ -19,6 +19,14 @@ export default createRule({
   defaultOptions: [],
   create(context) {
     function check(node: TSESTree.TSAsExpression | TSESTree.TSTypeAssertion) {
+      // `jest.mocked()` returns a value, so it can't be assigned to
+      if (
+        node.parent.type === AST_NODE_TYPES.AssignmentExpression &&
+        node.parent.left === node
+      ) {
+        return;
+      }
+
       const { typeAnnotation } = node;
 
       if (typeAnnotation.type !== AST_NODE_TYPES.TSTypeReference) {

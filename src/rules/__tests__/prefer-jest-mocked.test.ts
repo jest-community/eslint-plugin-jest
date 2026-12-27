@@ -25,8 +25,26 @@ ruleTester.run('prefer-jest-mocked', rule, {
       const mockFn = jest.fn();
       (mockFn as MockType).mockReturnValue(1);
     `,
+
+    '(global.fetch as jest.Mock) = jest.fn();',
+    '(global.fetch as unknown as jest.Mock) = jest.fn();',
+    '(<jest.Mock>global.fetch) = jest.fn();',
   ],
   invalid: [
+    {
+      code: 'mockFetch = global.fetch as jest.Mock;',
+      output: 'mockFetch = jest.mocked(global.fetch);',
+      options: [],
+      errors: [
+        {
+          messageId: 'useJestMocked',
+          column: 13,
+          line: 1,
+          endColumn: 38,
+          endLine: 1,
+        },
+      ],
+    },
     {
       code: `(foo as jest.Mock).mockReturnValue(1);`,
       output: `(jest.mocked(foo)).mockReturnValue(1);`,
