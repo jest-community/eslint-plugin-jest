@@ -1,3 +1,11 @@
+## [29.18.12](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.11...v29.18.12) (2026-12-27)
+
+### Bug Fixes
+
+* **prefer-to-have-length:** ignore `super.length` ([#2103](https://github.com/jest-community/eslint-plugin-jest/issues/2103)) ([57c6aee](https://github.com/jest-community/eslint-plugin-jest/commit/57c6aee23fe598b125c1f0b17a2e905c42aefccd))
+* **prefer-to-have-length:** ignore values that are not numbers ([#2106](https://github.com/jest-community/eslint-plugin-jest/issues/2106)) ([b6b1cb4](https://github.com/jest-community/eslint-plugin-jest/commit/b6b1cb4dfd940bbdafc1e382c2932c0eb447f0ac))
+* **prefer-to-have-length:** support parenthesised `expect` chains ([#2104](https://github.com/jest-community/eslint-plugin-jest/issues/2104)) ([9014c45](https://github.com/jest-community/eslint-plugin-jest/commit/9014c45a69687dd4e4897c61afb9d3507beb964c))
+
 ## [29.18.11](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.10...v29.18.11) (2026-12-27)
 
 ### Bug Fixes
