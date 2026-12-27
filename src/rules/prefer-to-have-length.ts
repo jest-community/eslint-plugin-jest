@@ -5,6 +5,7 @@ import {
   getAccessorValue,
   isSupportedAccessor,
   parseJestFnCall,
+  replaceAccessorFixer,
 } from './utils';
 
 export default createRule({
@@ -69,11 +70,7 @@ export default createRule({
 
             return [
               fixer.removeRange([accessor.range[0], argument.range[1]]),
-              // replace the current matcher with "toHaveLength"
-              fixer.replaceTextRange(
-                [matcher.parent.object.range[1], matcher.parent.range[1]],
-                '.toHaveLength',
-              ),
+              replaceAccessorFixer(fixer, matcher, 'toHaveLength'),
             ];
           },
           messageId: 'useToHaveLength',
