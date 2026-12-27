@@ -151,15 +151,26 @@ const isValueAwaitedInElements = (
 /**
  * Attempts to determine if the runtime value represented by the given `identifier`
  * is `await`ed by the given expression, either directly, via a `Promise` method,
- * or as an element of an array
+ * as an element of an array, or as the value of a (possibly chained) assignment
  */
 const isValueAwaitedInExpression = (
   identifier: TSESTree.Identifier,
   expression: TSESTree.Expression | null,
-): boolean =>
-  isValueAwaitedInElements(identifier.name, [expression]) ||
-  (expression?.type === AST_NODE_TYPES.AwaitExpression &&
-    isPromiseMethodThatUsesValue(expression, identifier));
+): boolean => {
+  if (expression?.type === AST_NODE_TYPES.AssignmentExpression) {
+    // logical assignments might not evaluate their right side
+    return (
+      !['||=', '&&=', '??='].includes(expression.operator) &&
+      isValueAwaitedInExpression(identifier, expression.right)
+    );
+  }
+
+  return (
+    isValueAwaitedInElements(identifier.name, [expression]) ||
+    (expression?.type === AST_NODE_TYPES.AwaitExpression &&
+      isPromiseMethodThatUsesValue(expression, identifier))
+  );
+};
 
 /**
  * Attempts to determine if the runtime value represented by the given `identifier`
@@ -290,20 +301,16 @@ const isValueAwaitedOrReturned = (
       // (re)assignment changes the runtime value, so if we've not found an
       // await or return already we act as if we've reached the end of the body
       if (node.expression.type === AST_NODE_TYPES.AssignmentExpression) {
+        // check if we're assigning the result of awaiting
+        if (isValueAwaitedInExpression(identifier, node.expression)) {
+          return true;
+        }
+
         // if we're in an optional chain, use the chain's expression
         const right =
           node.expression.right.type === AST_NODE_TYPES.ChainExpression
             ? node.expression.right.expression
             : node.expression.right;
-
-        // check if we're assigning the result of awaiting, ignoring logical
-        // assignments since they might not evaluate their right side
-        if (
-          !['||=', '&&=', '??='].includes(node.expression.operator) &&
-          isValueAwaitedInExpression(identifier, right)
-        ) {
-          return true;
-        }
 
         const { left } = node.expression;
 
