@@ -136,6 +136,19 @@ ruleTester.run('valid-expect', rule, {
   ],
   invalid: [
     {
+      code: "test('x', async () => { expect(p).resolves.toBe(1).then(() => {}).finally(() => {}); });",
+      output:
+        "test('x', async () => { await expect(p).resolves.toBe(1).then(() => {}).finally(() => {}); });",
+      errors: [
+        {
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+          column: 25,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect().toBe(2);',
       options: [{ minArgs: undefined, maxArgs: undefined }],
       errors: [

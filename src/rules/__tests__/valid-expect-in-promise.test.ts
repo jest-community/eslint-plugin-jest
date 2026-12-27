@@ -1281,6 +1281,14 @@ ruleTester.run('valid-expect-in-promise', rule, {
   invalid: [
     {
       code: dedent`
+        it('is chained directly off an expect', () => {
+          expect(promise).resolves.toBe(1).then(() => {}).finally(() => {});
+        });
+      `,
+      errors: [{ line: 2, column: 3, messageId: 'expectInFloatingPromise' }],
+    },
+    {
+      code: dedent`
         const myFn = () => {
           Promise.resolve().then(() => {
             expect(true).toBe(false);

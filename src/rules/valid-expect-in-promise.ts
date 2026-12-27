@@ -443,9 +443,10 @@ export default createRule({
         }
 
         // if this call expression is a promise chain, add it to the stack with
-        // value of "false", as we assume there are no expect calls initially
+        // value of "false", as we assume there are no expect calls initially,
+        // unless the promise is being chained directly off an expect call
         if (isPromiseChainCall(node)) {
-          chains.unshift(false);
+          chains.unshift(isTypeOfJestFnCall(node, context, ['expect']));
 
           return;
         }

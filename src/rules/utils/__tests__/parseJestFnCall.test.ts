@@ -175,6 +175,98 @@ ruleTester.run('expect', rule, {
   ],
   invalid: [
     {
+      code: 'expect(x).toBe(y).toBe(z);',
+      parserOptions: { sourceType: 'script' },
+      errors: [
+        {
+          messageId: 'details',
+          data: expectedParsedJestFnCallResultData({
+            name: 'expect',
+            type: 'expect',
+            head: {
+              original: null,
+              local: 'expect',
+              type: 'global',
+              node: 'expect',
+            },
+            members: ['toBe', 'toBe'],
+          }),
+          column: 1,
+          endColumn: 26,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'expect(x).resolves.toBe(y).then(z).finally(z);',
+      parserOptions: { sourceType: 'script' },
+      errors: [
+        {
+          messageId: 'details',
+          data: expectedParsedJestFnCallResultData({
+            name: 'expect',
+            type: 'expect',
+            head: {
+              original: null,
+              local: 'expect',
+              type: 'global',
+              node: 'expect',
+            },
+            members: ['resolves', 'toBe', 'then', 'finally'],
+          }),
+          column: 1,
+          endColumn: 46,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'expect(x).toBe(y)();',
+      parserOptions: { sourceType: 'script' },
+      errors: [
+        {
+          messageId: 'details',
+          data: expectedParsedJestFnCallResultData({
+            name: 'expect',
+            type: 'expect',
+            head: {
+              original: null,
+              local: 'expect',
+              type: 'global',
+              node: 'expect',
+            },
+            members: ['toBe'],
+          }),
+          column: 1,
+          endColumn: 20,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: 'foo(expect(x).toBe(y));',
+      parserOptions: { sourceType: 'script' },
+      errors: [
+        {
+          messageId: 'details',
+          data: expectedParsedJestFnCallResultData({
+            name: 'expect',
+            type: 'expect',
+            head: {
+              original: null,
+              local: 'expect',
+              type: 'global',
+              node: 'expect',
+            },
+            members: ['toBe'],
+          }),
+          column: 5,
+          endColumn: 22,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect(x).toBe(y);',
       parserOptions: { sourceType: 'script' },
       errors: [
