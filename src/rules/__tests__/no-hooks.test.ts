@@ -23,6 +23,16 @@ ruleTester.run('no-hooks', rule, {
   ],
   invalid: [
     {
+      code: 'beforeEach(() => {})',
+      options: [{ allow: [] }],
+      errors: [
+        {
+          messageId: 'unexpectedHook',
+          data: { hookName: HookName.beforeEach },
+        },
+      ],
+    },
+    {
       code: 'beforeAll(() => {})',
       errors: [
         { messageId: 'unexpectedHook', data: { hookName: HookName.beforeAll } },
