@@ -73,6 +73,44 @@ ruleTester.run('prefer-lowercase-title', rule, {
 
   invalid: [
     {
+      // lowercasing only the first letter would break the acronym
+      code: "describe('DOM-only operations', function () {})",
+      output: null,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: DescribeAlias.describe },
+          column: 10,
+          line: 1,
+        },
+      ],
+    },
+    {
+      // lowercasing only the first letter would break the acronym
+      code: "it('SSRState uses the prefix', function () {})",
+      output: null,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: "it('I like foo', function () {})",
+      output: "it('i like foo', function () {})",
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: "it('Foo', function () {})",
       output: "it('foo', function () {})",
       errors: [
