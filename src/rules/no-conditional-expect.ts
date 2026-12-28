@@ -14,6 +14,30 @@ const isCatchCall = (
   node.callee.type === AST_NODE_TYPES.MemberExpression &&
   isSupportedAccessor(node.callee.property, 'catch');
 
+/**
+ * Checks if the given node is within the arguments of a `catch` call, rather
+ * than being part of the promise that `catch` is being called on
+ */
+const isInPromiseCatch = (node: TSESTree.Node): boolean => {
+  let child = node;
+  let { parent } = node;
+
+  while (parent) {
+    if (
+      parent.type === AST_NODE_TYPES.CallExpression &&
+      parent.callee !== child &&
+      isCatchCall(parent)
+    ) {
+      return true;
+    }
+
+    child = parent;
+    ({ parent } = parent);
+  }
+
+  return false;
+};
+
 export default createRule({
   name: __filename,
   meta: {
@@ -30,7 +54,6 @@ export default createRule({
   create(context) {
     let conditionalDepth = 0;
     let inTestCase = false;
-    let inPromiseCatch = false;
 
     const increaseConditionalDepth = () => inTestCase && conditionalDepth++;
     const decreaseConditionalDepth = () => inTestCase && conditionalDepth--;
@@ -54,18 +77,10 @@ export default createRule({
           inTestCase = true;
         }
 
-        if (isCatchCall(node)) {
-          inPromiseCatch = true;
-        }
-
-        if (inTestCase && jestFnCallType === 'expect' && conditionalDepth > 0) {
-          context.report({
-            messageId: 'conditionalExpect',
-            node,
-          });
-        }
-
-        if (inPromiseCatch && jestFnCallType === 'expect') {
+        if (
+          jestFnCallType === 'expect' &&
+          ((inTestCase && conditionalDepth > 0) || isInPromiseCatch(node))
+        ) {
           context.report({
             messageId: 'conditionalExpect',
             node,
@@ -75,10 +90,6 @@ export default createRule({
       'CallExpression:exit'(node) {
         if (isTypeOfJestFnCall(node, context, ['test'])) {
           inTestCase = false;
-        }
-
-        if (isCatchCall(node)) {
-          inPromiseCatch = false;
         }
       },
       CatchClause: increaseConditionalDepth,

@@ -85,6 +85,15 @@ it('validates the request', () => {
 it('throws an error', async () => {
   await expect(foo).rejects.toThrow(Error);
 });
+
+it('resolves with a result', done => {
+  foo()
+    .then(result => {
+      expect(result).toBe(1);
+      done();
+    })
+    .catch(done);
+});
 ```
 
 ### How to catch a thrown error for testing without violating this rule
