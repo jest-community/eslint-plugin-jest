@@ -1,9 +1,6 @@
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import {
-  AST_NODE_TYPES,
-  type TSESLint,
-  type TSESTree,
-} from '@typescript-eslint/utils';
-import {
+  type ParsedJestFnCall,
   TestCaseName,
   createRule,
   isTypeOfJestFnCall,
@@ -12,18 +9,13 @@ import {
 
 const buildFixer =
   (
-    callee: TSESTree.Expression,
-    nodeName: string,
+    jestFnCall: ParsedJestFnCall,
     preferredTestKeyword: TestCaseName.test | TestCaseName.it,
   ) =>
   (fixer: TSESLint.RuleFixer) => [
     fixer.replaceText(
-      callee.type === AST_NODE_TYPES.MemberExpression
-        ? callee.object.type === AST_NODE_TYPES.MemberExpression
-          ? callee.object.object
-          : callee.object
-        : callee,
-      getPreferredNodeName(nodeName, preferredTestKeyword),
+      jestFnCall.head.node,
+      getPreferredNodeName(jestFnCall.name, preferredTestKeyword),
     ),
   ];
 
@@ -89,13 +81,6 @@ export default createRule<
           return;
         }
 
-        const funcNode =
-          node.callee.type === AST_NODE_TYPES.TaggedTemplateExpression
-            ? node.callee.tag
-            : node.callee.type === AST_NODE_TYPES.CallExpression
-              ? node.callee.callee
-              : node.callee;
-
         if (
           jestFnCall.type === 'test' &&
           describeNestingLevel === 0 &&
@@ -107,7 +92,7 @@ export default createRule<
             messageId: 'consistentMethod',
             node: node.callee,
             data: { testKeyword, oppositeTestKeyword },
-            fix: buildFixer(funcNode, jestFnCall.name, testKeyword),
+            fix: buildFixer(jestFnCall, testKeyword),
           });
         }
 
@@ -124,11 +109,7 @@ export default createRule<
             messageId: 'consistentMethodWithinDescribe',
             node: node.callee,
             data: { testKeywordWithinDescribe, oppositeTestKeyword },
-            fix: buildFixer(
-              funcNode,
-              jestFnCall.name,
-              testKeywordWithinDescribe,
-            ),
+            fix: buildFixer(jestFnCall, testKeywordWithinDescribe),
           });
         }
       },
