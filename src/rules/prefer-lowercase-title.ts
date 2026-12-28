@@ -170,6 +170,11 @@ export default createRule<
           fix(fixer) {
             const start = firstArg.range[0] + 1;
 
+            // lowercasing only the first letter would break an acronym (e.g. "dOM" or "e2E")
+            if (/^\p{Lu}[^\s\p{Ll}]*\p{Lu}/u.test(description)) {
+              return null;
+            }
+
             // the first character could be written as an escape sequence
             if (context.sourceCode.text[start] !== firstCharacter) {
               return null;
