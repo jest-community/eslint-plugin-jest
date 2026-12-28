@@ -1,3 +1,9 @@
+## [29.18.15](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.14...v29.18.15) (2026-12-28)
+
+### Bug Fixes
+
+* **prefer-lowercase-title:** do not fix titles that start with an acronym ([#2109](https://github.com/jest-community/eslint-plugin-jest/issues/2109)) ([30d1a37](https://github.com/jest-community/eslint-plugin-jest/commit/30d1a3759902f81003600aadaf9ebd90325439e7))
+
 ## [29.18.14](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.13...v29.18.14) (2026-12-27)
 
 ### Bug Fixes
