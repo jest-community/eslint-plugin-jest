@@ -85,8 +85,6 @@ can start with. This can be useful when writing tests for API endpoints, where
 you'd like to prefix with the HTTP method.
 
 By default, nothing is allowed (the equivalent of `{ "allowedPrefixes": [] }`).
-Titles that start with an acronym, such as `DOM-only operations`, are reported
-but not fixed automatically, so that they do not become `dOM-only operations`.
 
 Example of **correct** code for the `{ "allowedPrefixes": ["GET"] }` option:
 

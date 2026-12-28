@@ -170,8 +170,8 @@ export default createRule<
           fix(fixer) {
             const start = firstArg.range[0] + 1;
 
-            // lowercasing only the first letter would break an acronym (e.g. "dOM")
-            if (/^\p{Lu}{2}/u.test(description)) {
+            // lowercasing only the first letter would break an acronym (e.g. "dOM" or "e2E")
+            if (/^\p{Lu}[^\s\p{Ll}]*\p{Lu}/u.test(description)) {
               return null;
             }
 

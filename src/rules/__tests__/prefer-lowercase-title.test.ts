@@ -99,6 +99,54 @@ ruleTester.run('prefer-lowercase-title', rule, {
       ],
     },
     {
+      code: "it('E2E tests', function () {})",
+      output: null,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: "it('U.S. dates', function () {})",
+      output: null,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: "it('A11Y checks', function () {})",
+      output: null,
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: "it('MyClass works', function () {})",
+      output: "it('myClass works', function () {})",
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: TestCaseName.it },
+          column: 4,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: "it('I like foo', function () {})",
       output: "it('i like foo', function () {})",
       errors: [
