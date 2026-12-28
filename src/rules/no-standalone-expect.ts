@@ -36,16 +36,13 @@ const getBlockType = (
   if (isFunction(func)) {
     const expr = func.parent;
 
-    // arrow function or function expr
-    if (expr.type === AST_NODE_TYPES.VariableDeclarator) {
+    // arrow function or function expr, including methods of classes and objects
+    if (expr.type !== AST_NODE_TYPES.CallExpression) {
       return 'function';
     }
 
-    // if it's not a variable, it will be callExpr, we only care about describe
-    if (
-      expr.type === AST_NODE_TYPES.CallExpression &&
-      isTypeOfJestFnCall(expr, context, ['describe'])
-    ) {
+    // if it's an argument of a call, we only care about describe
+    if (isTypeOfJestFnCall(expr, context, ['describe'])) {
       return 'describe';
     }
   }

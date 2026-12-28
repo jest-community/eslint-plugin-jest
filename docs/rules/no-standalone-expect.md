@@ -63,6 +63,13 @@ describe('a test', () => {
   });
 });
 
+// in a method of a class or an object
+class LoginPage {
+  expectError(message) {
+    expect(this.error.textContent).toBe(message);
+  }
+}
+
 describe('a test', () => {
   beforeEach(() => {
     expect.hasAssertions();

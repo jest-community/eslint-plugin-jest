@@ -21,6 +21,21 @@ ruleTester.run('no-standalone-expect', rule, {
     'it("an it", () => expect(1).toBe(1))',
     'const func = function(){ expect(1).toBe(1); };',
     'const func = () => expect(1).toBe(1);',
+    'class Page { check() { expect(1).toBe(1); } }',
+    {
+      code: 'class Page { static async check() { await expect(page).resolves.toBe(1); } }',
+      parserOptions: { ecmaVersion: 2017 },
+    },
+    {
+      code: 'class Page { check = function () { expect(1).toBe(1); } }',
+      parserOptions: { ecmaVersion: 2022 },
+    },
+    'const page = { check() { expect(1).toBe(1); } };',
+    'const page = { check: function () { expect(1).toBe(1); } };',
+    'const page = { check: () => { act(() => {}); expect(1).toBe(1); } };',
+    'module.exports = function () { expect(1).toBe(1); };',
+    'exports.check = function () { expect(1).toBe(1); };',
+    'describe("a test", () => { const page = { check() { expect(1).toBe(1); } }; it("an it", () => { page.check(); }); });',
     '{}',
     'it.each([1, true])("trues", value => { expect(value).toBe(true); });',
     'it.each([1, true])("trues", value => { expect(value).toBe(true); }); it("an it", () => { expect(1).toBe(1) });',
@@ -166,6 +181,14 @@ ruleTester.run('no-standalone-expect', rule, {
     {
       code: 'expect(1).toBe(1);',
       errors: [{ endColumn: 18, column: 1, messageId: 'unexpectedExpect' }],
+    },
+    {
+      code: '(function () { expect(1).toBe(1); })();',
+      errors: [{ endColumn: 33, column: 16, messageId: 'unexpectedExpect' }],
+    },
+    {
+      code: 'describe("a test", () => { const page = { check() {} }; expect(1).toBe(1); });',
+      errors: [{ endColumn: 74, column: 57, messageId: 'unexpectedExpect' }],
     },
     {
       code: '{expect(1).toBe(1)}',
