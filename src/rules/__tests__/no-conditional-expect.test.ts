@@ -631,18 +631,31 @@ ruleTester.run('promises', rule, {
       });
     `,
     dedent`
-      it('works', async () => {
-        await doSomething()
+      it('works', function (callback) {
+        doSomething()
           .then(result => expect(result).toBe(1))
-          .catch(error => { throw new Error('oh noes!', { cause: error }); });
+          .then(() => callback())
+          .catch(error => callback(error));
       });
     `,
     dedent`
-      it('works', async () => {
-        await doSomething()
-          .catch(error => error)
+      it.each([1, 2])('works', (value, done) => {
+        doSomething(value)
+          .then(result => {
+            expect(result).toBe(1);
+            done();
+          })
+          .catch(error => {
+            done(error);
+          });
+      });
+    `,
+    dedent`
+      beforeEach(done => {
+        doSomething()
           .then(result => expect(result).toBe(1))
-          .catch(error => { throw error; });
+          .then(() => done(), done)
+          .catch(done);
       });
     `,
   ],
@@ -731,6 +744,73 @@ ruleTester.run('promises', rule, {
         });
       `,
       errors: [{ messageId: 'conditionalExpect' }],
+    },
+    {
+      code: dedent`
+        it('works', done => {
+          doSomething()
+            .then(result => expect(result).toBe(1))
+            .catch(() => done());
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 3 }],
+    },
+    {
+      code: dedent`
+        it('works', done => {
+          doSomething()
+            .then(result => expect(result).toBe(1))
+            .catch(error => {
+              if (error instanceof TypeError) {
+                done(error);
+              }
+            });
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 3 }],
+    },
+    {
+      code: dedent`
+        it('works', done => {
+          doSomething()
+            .catch(error => done(expect(error).toBeInstanceOf(Error)))
+            .catch(done);
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 3 }],
+    },
+    {
+      code: dedent`
+        it('works', done => {
+          doSomething()
+            .then(result => expect(result).toBe(1))
+            .catch(error => console.log(error))
+            .catch(done);
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 3 }],
+    },
+    {
+      code: dedent`
+        const done = () => {};
+
+        it('works', async () => {
+          await doSomething()
+            .then(result => expect(result).toBe(1))
+            .catch(done);
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 5 }],
+    },
+    {
+      code: dedent`
+        it('works', async () => {
+          await doSomething()
+            .then(result => expect(result).toBe(1))
+            .catch(logError, done);
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 3 }],
     },
   ],
 });

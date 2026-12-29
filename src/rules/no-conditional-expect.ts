@@ -1,8 +1,15 @@
-import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
+import {
+  ASTUtils,
+  AST_NODE_TYPES,
+  type TSESLint,
+  type TSESTree,
+} from '@typescript-eslint/utils';
 import {
   type KnownCallExpression,
   createRule,
   getTestCallExpressionsFromDeclaredVariables,
+  hasOnlyOneArgument,
+  isFunction,
   isSupportedAccessor,
   isTypeOfJestFnCall,
   parseJestFnCall,
@@ -15,18 +22,82 @@ const isCatchCall = (
   isSupportedAccessor(node.callee.property, 'catch');
 
 /**
- * Checks if the given node is within the arguments of a `catch` call, rather
- * than being part of the promise that `catch` is being called on
+ * Checks if the given node is the `done` callback of a test or hook
  */
-const isInPromiseCatch = (node: TSESTree.Node): boolean => {
+const isDoneCallback = (
+  node: TSESTree.Node,
+  context: TSESLint.RuleContext<string, unknown[]>,
+): boolean => {
+  if (node.type !== AST_NODE_TYPES.Identifier) {
+    return false;
+  }
+
+  const variable = ASTUtils.findVariable(
+    context.sourceCode.getScope(node),
+    node,
+  );
+
+  return !!variable?.defs.some(
+    ({ name, node: fn }) =>
+      isFunction(fn) &&
+      fn.params[fn.params.length - 1] === name &&
+      fn.parent.type === AST_NODE_TYPES.CallExpression &&
+      isTypeOfJestFnCall(fn.parent, context, ['test', 'hook']),
+  );
+};
+
+/**
+ * Checks if the given `catch` call passes the error on to the `done` callback,
+ * so that the test still fails if an `expect` earlier in the chain does
+ */
+const isCatchingWithDone = (
+  node: TSESTree.CallExpression,
+  context: TSESLint.RuleContext<string, unknown[]>,
+): boolean => {
+  if (!hasOnlyOneArgument(node)) {
+    return false;
+  }
+
+  const [handler] = node.arguments;
+
+  if (!isFunction(handler)) {
+    return isDoneCallback(handler, context);
+  }
+
+  let { body }: { body: TSESTree.Node } = handler;
+
+  if (body.type === AST_NODE_TYPES.BlockStatement && body.body.length === 1) {
+    [body] = body.body;
+  }
+
+  if (body.type === AST_NODE_TYPES.ExpressionStatement) {
+    body = body.expression;
+  }
+
+  // calling `done` without an error would make the test pass
+  return (
+    body.type === AST_NODE_TYPES.CallExpression &&
+    body.arguments.length > 0 &&
+    isDoneCallback(body.callee, context)
+  );
+};
+
+/**
+ * Checks if the given node is within a `catch` call, either in its arguments or
+ * in the promise it is called on if the `catch` could be hiding a failure
+ */
+const isInPromiseCatch = (
+  node: TSESTree.Node,
+  context: TSESLint.RuleContext<string, unknown[]>,
+): boolean => {
   let child = node;
   let { parent } = node;
 
   while (parent) {
     if (
       parent.type === AST_NODE_TYPES.CallExpression &&
-      parent.callee !== child &&
-      isCatchCall(parent)
+      isCatchCall(parent) &&
+      (parent.callee !== child || !isCatchingWithDone(parent, context))
     ) {
       return true;
     }
@@ -79,7 +150,8 @@ export default createRule({
 
         if (
           jestFnCallType === 'expect' &&
-          ((inTestCase && conditionalDepth > 0) || isInPromiseCatch(node))
+          ((inTestCase && conditionalDepth > 0) ||
+            isInPromiseCatch(node, context))
         ) {
           context.report({
             messageId: 'conditionalExpect',
