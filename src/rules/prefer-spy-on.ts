@@ -83,7 +83,11 @@ export default createRule({
       AssignmentExpression(node) {
         const { left, right } = node;
 
-        if (left.type !== AST_NODE_TYPES.MemberExpression) {
+        // `jest.spyOn` cannot reach a private field
+        if (
+          left.type !== AST_NODE_TYPES.MemberExpression ||
+          left.property.type === AST_NODE_TYPES.PrivateIdentifier
+        ) {
           return;
         }
 
