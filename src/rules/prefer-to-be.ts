@@ -81,9 +81,17 @@ const reportPreferToBe = (
       }
 
       if (modifierNode) {
-        fixes.push(
-          fixer.removeRange([modifierNode.range[0] - 1, modifierNode.range[1]]),
-        );
+        const { object, range } =
+          modifierNode.parent as TSESTree.MemberExpression;
+
+        // the accessor starts with either a `.` or a `[`, which can come after
+        // any parentheses around the object
+        const accessorStart = context.sourceCode.getTokenAfter(
+          object,
+          token => token.value !== ')',
+        )!;
+
+        fixes.push(fixer.removeRange([accessorStart.range[0], range[1]]));
       }
 
       return fixes;

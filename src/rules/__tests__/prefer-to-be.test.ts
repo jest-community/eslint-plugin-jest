@@ -318,6 +318,21 @@ ruleTester.run('prefer-to-be: undefined vs defined', rule, {
       output: 'expect("a string").rejects.toBeDefined();',
       errors: [{ messageId: 'useToBeDefined', column: 32, line: 1 }],
     },
+    {
+      code: 'expect("a string")["not"].toBeUndefined();',
+      output: 'expect("a string").toBeDefined();',
+      errors: [{ messageId: 'useToBeDefined', column: 27, line: 1 }],
+    },
+    {
+      code: 'expect("a string").rejects["not"]["toBe"](undefined);',
+      output: 'expect("a string").rejects[\'toBeDefined\']();',
+      errors: [{ messageId: 'useToBeDefined', column: 35, line: 1 }],
+    },
+    {
+      code: '(expect("a string")).not.toBeUndefined();',
+      output: '(expect("a string")).toBeDefined();',
+      errors: [{ messageId: 'useToBeDefined', column: 26, line: 1 }],
+    },
   ],
 });
 
