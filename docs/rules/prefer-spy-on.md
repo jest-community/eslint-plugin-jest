@@ -43,4 +43,7 @@ These patterns would not be considered warnings:
 ```js
 jest.spyOn(Date, 'now');
 jest.spyOn(Date, 'now').mockImplementation(() => 10);
+
+// `jest.spyOn()` throws an error if the property does not exist
+window.matchMedia ??= jest.fn();
 ```

@@ -81,7 +81,13 @@ export default createRule({
   create(context) {
     return {
       AssignmentExpression(node) {
-        const { left, right } = node;
+        const { left, operator, right } = node;
+
+        // operators like `??=` are used for properties that might not exist,
+        // for which `jest.spyOn()` throws an error
+        if (operator !== '=') {
+          return;
+        }
 
         if (left.type !== AST_NODE_TYPES.MemberExpression) {
           return;
