@@ -659,6 +659,22 @@ ruleTester.run('prefer-lowercase-title with ignoreTopLevelDescribe', rule, {
       `,
       options: [{ ignoreTopLevelDescribe: true }],
     },
+    {
+      code: dedent`
+        describe(MyClass, () => {
+          it('does things', () => {
+            //
+          });
+        });
+
+        describe('MyOtherClass', () => {
+          it('does things', () => {
+            //
+          });
+        });
+      `,
+      options: [{ ignoreTopLevelDescribe: true }],
+    },
   ],
   invalid: [
     {
@@ -706,6 +722,35 @@ ruleTester.run('prefer-lowercase-title with ignoreTopLevelDescribe', rule, {
           data: { method: TestCaseName.it },
           column: 8,
           line: 3,
+        },
+      ],
+    },
+    {
+      code: dedent`
+        describe(MyClass, () => {
+          describe('MyMethod', () => {
+            it('does things', () => {
+              //
+            });
+          });
+        });
+      `,
+      output: dedent`
+        describe(MyClass, () => {
+          describe('myMethod', () => {
+            it('does things', () => {
+              //
+            });
+          });
+        });
+      `,
+      options: [{ ignoreTopLevelDescribe: true }],
+      errors: [
+        {
+          messageId: 'unexpectedCase',
+          data: { method: DescribeAlias.describe },
+          column: 12,
+          line: 2,
         },
       ],
     },
