@@ -43,6 +43,8 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
     'jest.fn(() => ({}))',
     'aVariable.mockImplementation',
     'aVariable.mockImplementation()',
+    'jest.fn()[mockImplementation](() => 42)',
+    'jest.fn()[`mock${method}`](() => 42)',
     'jest.fn().mockImplementation(async () => 1);',
     'jest.fn().mockImplementation(async function () {});',
     dedent`
@@ -443,6 +445,16 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
   ],
 
   invalid: [
+    {
+      code: "jest.fn()['mockImplementation'](() => 42)",
+      output: "jest.fn()['mockReturnValue'](42)",
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+        },
+      ],
+    },
     {
       code: 'jest.fn().mockImplementation(function () { return 1; })',
       output: 'jest.fn().mockReturnValue(1)',

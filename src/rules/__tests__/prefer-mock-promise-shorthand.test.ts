@@ -32,6 +32,9 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
     'jest.fn(() => Promise.reject(42))',
     'aVariable.mockImplementation',
     'aVariable.mockImplementation()',
+    'jest.fn()[mockReturnValue](Promise.resolve(42))',
+    "const resolve = 'reject'; jest.fn().mockReturnValue(Promise[resolve](42))",
+    'jest.fn().mockReturnValue(other.resolve(42))',
     'aVariable.mockImplementation([])',
     'aVariable.mockImplementation(() => {})',
     'aVariable.mockImplementation(() => [])',
@@ -91,6 +94,26 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
   ],
 
   invalid: [
+    {
+      code: 'jest.fn()[`mockImplementationOnce`](() => Promise.reject(42))',
+      output: "jest.fn()['mockRejectedValueOnce'](42)",
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockRejectedValueOnce' },
+        },
+      ],
+    },
+    {
+      code: "jest.fn()['mockReturnValue'](Promise['resolve'](42))",
+      output: "jest.fn()['mockResolvedValue'](42)",
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+        },
+      ],
+    },
     {
       code: 'jest.fn().mockImplementation(function () { return Promise.resolve(1); })',
       output: 'jest.fn().mockResolvedValue(1)',

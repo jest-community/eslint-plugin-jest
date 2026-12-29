@@ -4,7 +4,8 @@ import {
   createRule,
   getAccessorValue,
   isFunction,
-  isSupportedAccessor,
+  isStaticMemberExpression,
+  replaceAccessorFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -45,8 +46,7 @@ export default createRule({
     return {
       CallExpression(node) {
         if (
-          node.callee.type !== AST_NODE_TYPES.MemberExpression ||
-          !isSupportedAccessor(node.callee.property) ||
+          !isStaticMemberExpression(node.callee) ||
           node.arguments.length === 0
         ) {
           return;
@@ -100,7 +100,7 @@ export default createRule({
           data: { replacement },
           fix(fixer) {
             return [
-              fixer.replaceText(property, replacement),
+              replaceAccessorFixer(fixer, property, replacement),
               fixer.replaceText(arg, context.sourceCode.getText(returnNode)),
             ];
           },

@@ -4,9 +4,10 @@ import {
   type FunctionExpression,
   createRule,
   getAccessorValue,
-  getNodeName,
   isFunction,
-  isSupportedAccessor,
+  isIdentifier,
+  isStaticMemberExpression,
+  replaceAccessorFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -50,18 +51,22 @@ export default createRule({
       outerArgNode: TSESTree.Node,
       innerArgNode: TSESTree.Node | null = outerArgNode,
     ) => {
-      if (innerArgNode?.type !== AST_NODE_TYPES.CallExpression) {
+      if (
+        innerArgNode?.type !== AST_NODE_TYPES.CallExpression ||
+        !isStaticMemberExpression(innerArgNode.callee) ||
+        !isIdentifier(innerArgNode.callee.object, 'Promise')
+      ) {
         return;
       }
 
-      const argName = getNodeName(innerArgNode);
+      const method = getAccessorValue(innerArgNode.callee.property);
 
-      if (argName !== 'Promise.resolve' && argName !== 'Promise.reject') {
+      if (method !== 'resolve' && method !== 'reject') {
         return;
       }
 
       const replacement = withOnce(
-        argName.endsWith('reject') ? 'mockRejectedValue' : 'mockResolvedValue',
+        method === 'reject' ? 'mockRejectedValue' : 'mockResolvedValue',
         isOnce,
       );
 
@@ -79,7 +84,7 @@ export default createRule({
           }
 
           return [
-            fixer.replaceText(property, replacement),
+            replaceAccessorFixer(fixer, property, replacement),
             fixer.replaceText(
               outerArgNode,
               // the value argument for both Promise methods is optional,
@@ -97,8 +102,7 @@ export default createRule({
     return {
       CallExpression(node) {
         if (
-          node.callee.type !== AST_NODE_TYPES.MemberExpression ||
-          !isSupportedAccessor(node.callee.property) ||
+          !isStaticMemberExpression(node.callee) ||
           node.arguments.length === 0
         ) {
           return;

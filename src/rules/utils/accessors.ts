@@ -146,6 +146,13 @@ export const isSupportedAccessor = <V extends string>(
 ): node is AccessorNode<V> =>
   isIdentifier(node, value) || isStringNode(node, value);
 
+/** Matches dot access and bracket access with a static string key. */
+export const isStaticMemberExpression = (
+  node: TSESTree.Node,
+): node is TSESTree.MemberExpression & { property: AccessorNode } =>
+  node.type === AST_NODE_TYPES.MemberExpression &&
+  (node.computed ? isStringNode(node.property) : isIdentifier(node.property));
+
 /**
  * Gets the value of the given `AccessorNode`,
  * account for the different node types.
