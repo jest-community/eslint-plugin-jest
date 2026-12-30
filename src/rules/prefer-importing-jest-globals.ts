@@ -110,7 +110,12 @@ export default createRule({
             const importNode = sourceCode.ast.body.find(
               node =>
                 node.type === AST_NODE_TYPES.ImportDeclaration &&
-                node.source.value === '@jest/globals',
+                node.source.value === '@jest/globals' &&
+                // named imports can't be added to a namespace import
+                node.specifiers.every(
+                  specifier =>
+                    specifier.type !== AST_NODE_TYPES.ImportNamespaceSpecifier,
+                ),
             );
 
             if (importNode?.type === AST_NODE_TYPES.ImportDeclaration) {
@@ -145,6 +150,8 @@ export default createRule({
             const requireNode = sourceCode.ast.body.find(
               node =>
                 node.type === AST_NODE_TYPES.VariableDeclaration &&
+                // replacing the statement would remove its other variables
+                node.declarations.length === 1 &&
                 node.declarations.some(
                   declaration =>
                     declaration.init?.type === AST_NODE_TYPES.CallExpression &&

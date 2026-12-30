@@ -826,6 +826,125 @@ ruleTester.run('prefer-importing-jest-globals', rule, {
         },
       ],
     },
+    {
+      code: dedent`
+        const { it } = require('@jest/globals'), fs = require('fs');
+        describe('suite', () => {
+          it('reads', () => fs.readFileSync('foo'));
+        });
+      `,
+      output: dedent`
+        const { describe } = require('@jest/globals');
+        const { it } = require('@jest/globals'), fs = require('fs');
+        describe('suite', () => {
+          it('reads', () => fs.readFileSync('foo'));
+        });
+      `,
+      errors: [
+        {
+          endColumn: 9,
+          column: 1,
+          line: 2,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        const fs = require('fs'), { it } = require('@jest/globals');
+        describe('suite', () => {
+          it('reads', () => fs.readFileSync('foo'));
+        });
+      `,
+      output: dedent`
+        const { describe } = require('@jest/globals');
+        const fs = require('fs'), { it } = require('@jest/globals');
+        describe('suite', () => {
+          it('reads', () => fs.readFileSync('foo'));
+        });
+      `,
+      errors: [
+        {
+          endColumn: 9,
+          column: 1,
+          line: 2,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        const { it } = require('@jest/globals'), fs = require('fs');
+        describe('suite', () => {
+          it('reads', () => fs.readFileSync('foo'));
+        });
+      `,
+      output: dedent`
+        import { describe } from '@jest/globals';
+        const { it } = require('@jest/globals'), fs = require('fs');
+        describe('suite', () => {
+          it('reads', () => fs.readFileSync('foo'));
+        });
+      `,
+      parserOptions: { sourceType: 'module' },
+      errors: [
+        {
+          endColumn: 9,
+          column: 1,
+          line: 2,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        import * as globals from '@jest/globals';
+        describe('suite', () => {
+          globals.it('foo');
+        });
+      `,
+      output: dedent`
+        import { describe } from '@jest/globals';
+        import * as globals from '@jest/globals';
+        describe('suite', () => {
+          globals.it('foo');
+        });
+      `,
+      parserOptions: { sourceType: 'module' },
+      errors: [
+        {
+          endColumn: 9,
+          column: 1,
+          line: 2,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        import * as globals from '@jest/globals';
+        import { it } from '@jest/globals';
+        describe('suite', () => {
+          it('foo', globals.jest.fn());
+        });
+      `,
+      output: dedent`
+        import * as globals from '@jest/globals';
+        import { describe, it } from '@jest/globals';
+        describe('suite', () => {
+          it('foo', globals.jest.fn());
+        });
+      `,
+      parserOptions: { sourceType: 'module' },
+      errors: [
+        {
+          endColumn: 9,
+          column: 1,
+          line: 3,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
   ],
 });
 
