@@ -54,6 +54,7 @@ export default createRule({
           messageId: 'preferMatcher',
           node: matcher,
           fix(fixer) {
+            // the parsed node could be a call chained off the matcher, e.g. `.then()`
             const matcherCall = matcher.parent
               .parent as TSESTree.CallExpression;
             let replacementMatcher = '.not.toHaveBeenCalled';
