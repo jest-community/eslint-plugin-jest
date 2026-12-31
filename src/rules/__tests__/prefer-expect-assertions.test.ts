@@ -732,7 +732,7 @@ ruleTester.run('prefer-expect-assertions', rule, {
           suggestions: [
             {
               messageId: 'suggestRemovingExtraArguments',
-              output: 'it("it1", function() {expect.assertions(1,);})',
+              output: 'it("it1", function() {expect.assertions(1);})',
             },
           ],
         },
@@ -748,7 +748,7 @@ ruleTester.run('prefer-expect-assertions', rule, {
           suggestions: [
             {
               messageId: 'suggestRemovingExtraArguments',
-              output: 'it("it1", function() {expect.assertions(1,);})',
+              output: 'it("it1", function() {expect.assertions(1);})',
             },
           ],
         },

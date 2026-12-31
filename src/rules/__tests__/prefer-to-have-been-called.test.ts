@@ -74,10 +74,7 @@ ruleTester.run('prefer-to-have-been-called', rule, {
           0,
         );
       `,
-      output: dedent`
-        expect(method).toHaveBeenCalled(
-          );
-      `,
+      output: 'expect(method).toHaveBeenCalled();',
       errors: [{ messageId: 'preferMatcher', column: 20, line: 1 }],
     },
     {

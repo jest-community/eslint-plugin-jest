@@ -126,6 +126,11 @@ ruleTester.run('prefer-to-be: null', rule, {
       errors: [{ messageId: 'useToBeNull', column: 14, line: 1 }],
     },
     {
+      code: 'expect(a).toEqual((null));',
+      output: 'expect(a).toBeNull();',
+      errors: [{ messageId: 'useToBeNull', column: 11, line: 1 }],
+    },
+    {
       code: 'expect(null).toEqual(null,);',
       output: 'expect(null).toBeNull();',
       parserOptions: { ecmaVersion: 2017 },
