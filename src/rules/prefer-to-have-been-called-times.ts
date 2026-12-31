@@ -1,5 +1,16 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-import { createRule, isSupportedAccessor, parseJestFnCall } from './utils';
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
+import {
+  createRule,
+  isIdentifier,
+  isStringNode,
+  parseJestFnCall,
+  replaceAccessorFixer,
+} from './utils';
+
+const hasStaticProperty = (member: TSESTree.MemberExpression, name: string) =>
+  member.computed
+    ? isStringNode(member.property, name)
+    : isIdentifier(member.property, name);
 
 export default createRule({
   name: __filename,
@@ -32,7 +43,7 @@ export default createRule({
 
         const { matcher } = jestFnCall;
 
-        if (!isSupportedAccessor(matcher, 'toHaveLength')) {
+        if (!hasStaticProperty(matcher.parent, 'toHaveLength')) {
           return;
         }
 
@@ -41,7 +52,7 @@ export default createRule({
         // check if the last property in the chain is `calls`
         if (
           argument?.type !== AST_NODE_TYPES.MemberExpression ||
-          !isSupportedAccessor(argument.property, 'calls')
+          !hasStaticProperty(argument, 'calls')
         ) {
           return;
         }
@@ -51,7 +62,8 @@ export default createRule({
         // check if the second-to-last property in the chain is `mock`
         if (
           object.type !== AST_NODE_TYPES.MemberExpression ||
-          !isSupportedAccessor(object.property, 'mock')
+          object.object.type === AST_NODE_TYPES.Super ||
+          !hasStaticProperty(object, 'mock')
         ) {
           return;
         }
@@ -60,17 +72,32 @@ export default createRule({
           messageId: 'preferMatcher',
           node: matcher,
           fix(fixer) {
+            const { sourceCode } = context;
+            const fixes = [];
+
+            // Remove each accessor separately to preserve any enclosing parentheses.
+            for (const member of [object, argument]) {
+              const accessor = sourceCode.getTokenAfter(
+                member.object,
+                token => token.value !== ')',
+              )!;
+
+              if (
+                sourceCode
+                  .getCommentsInside(member)
+                  .some(comment => comment.range[0] > accessor.range[0])
+              ) {
+                return null;
+              }
+
+              fixes.push(
+                fixer.removeRange([accessor.range[0], member.range[1]]),
+              );
+            }
+
             return [
-              // remove the "mock.calls" accessor chain
-              fixer.removeRange([
-                object.property.range[0] - 1,
-                argument.range[1],
-              ]),
-              // replace the current matcher with "toHaveBeenCalledTimes"
-              fixer.replaceTextRange(
-                [matcher.parent.object.range[1], matcher.parent.range[1]],
-                '.toHaveBeenCalledTimes',
-              ),
+              ...fixes,
+              replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalledTimes'),
             ];
           },
         });

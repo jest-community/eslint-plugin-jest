@@ -9,6 +9,10 @@ ruleTester.run('prefer-to-have-been-called-times', rule, {
     'expect(fn).toHaveBeenCalledTimes',
     'expect(fn.mock.calls).toHaveLength',
     'expect(fn.mock.values).toHaveLength(0)',
+    'expect(fn[mock].calls).toHaveLength(1)',
+    'expect(fn.mock[calls]).toHaveLength(1)',
+    'expect(fn.mock.calls)[toHaveLength](1)',
+    'class A extends B { check() { expect(super.mock.calls).toHaveLength(1); } }',
     'expect(fn.values.calls).toHaveLength(0)',
     'expect(fn).toHaveBeenCalledTimes(0)',
     'expect(fn).resolves.toHaveBeenCalledTimes(10)',
@@ -25,6 +29,26 @@ ruleTester.run('prefer-to-have-been-called-times', rule, {
   ],
 
   invalid: [
+    {
+      code: 'expect(fn[ "mock" ].calls).toHaveLength(1);',
+      output: 'expect(fn).toHaveBeenCalledTimes(1);',
+      errors: [{ messageId: 'preferMatcher' }],
+    },
+    {
+      code: 'expect((fn.mock).calls).not.toHaveLength(2);',
+      output: 'expect((fn)).not.toHaveBeenCalledTimes(2);',
+      errors: [{ messageId: 'preferMatcher' }],
+    },
+    {
+      code: "expect((fn || fallback).mock['calls'])['toHaveLength'](1);",
+      output: "expect((fn || fallback))['toHaveBeenCalledTimes'](1);",
+      errors: [{ messageId: 'preferMatcher' }],
+    },
+    {
+      code: 'expect(fn.mock[/* keep */ "calls"]).toHaveLength(1);',
+      output: null,
+      errors: [{ messageId: 'preferMatcher' }],
+    },
     {
       code: 'expect(method.mock.calls).toHaveLength(1);',
       output: 'expect(method).toHaveBeenCalledTimes(1);',
