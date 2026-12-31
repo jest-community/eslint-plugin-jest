@@ -205,6 +205,62 @@ ruleTester.run('consistent-test-it with fn=test', rule, {
       ],
     },
     {
+      code: 'it.concurrent.only.each([])("foo")',
+      output: 'test.concurrent.only.each([])("foo")',
+      options: [{ fn: TestCaseName.test }],
+      errors: [
+        {
+          messageId: 'consistentMethod',
+          data: {
+            testKeyword: TestCaseName.test,
+            oppositeTestKeyword: TestCaseName.it,
+          },
+        },
+      ],
+    },
+    {
+      code: 'it.concurrent.skip.each``("foo")',
+      output: 'test.concurrent.skip.each``("foo")',
+      options: [{ fn: TestCaseName.test }],
+      errors: [
+        {
+          messageId: 'consistentMethod',
+          data: {
+            testKeyword: TestCaseName.test,
+            oppositeTestKeyword: TestCaseName.it,
+          },
+        },
+      ],
+    },
+    {
+      code: 'it.concurrent.failing.only.each([])("foo")',
+      output: 'test.concurrent.failing.only.each([])("foo")',
+      options: [{ fn: TestCaseName.test }],
+      errors: [
+        {
+          messageId: 'consistentMethod',
+          data: {
+            testKeyword: TestCaseName.test,
+            oppositeTestKeyword: TestCaseName.it,
+          },
+        },
+      ],
+    },
+    {
+      code: 'it.skip.failing.each([])("foo")',
+      output: 'test.skip.failing.each([])("foo")',
+      options: [{ fn: TestCaseName.test }],
+      errors: [
+        {
+          messageId: 'consistentMethod',
+          data: {
+            testKeyword: TestCaseName.test,
+            oppositeTestKeyword: TestCaseName.it,
+          },
+        },
+      ],
+    },
+    {
       code: 'it.each``("foo")',
       output: 'test.each``("foo")',
       options: [{ fn: TestCaseName.test }],
@@ -428,6 +484,20 @@ ruleTester.run('consistent-test-it with fn=it', rule, {
     {
       code: 'test.each([])("foo")',
       output: 'it.each([])("foo")',
+      options: [{ fn: TestCaseName.it }],
+      errors: [
+        {
+          messageId: 'consistentMethod',
+          data: {
+            testKeyword: TestCaseName.it,
+            oppositeTestKeyword: TestCaseName.test,
+          },
+        },
+      ],
+    },
+    {
+      code: 'test.concurrent.only.each([])("foo")',
+      output: 'it.concurrent.only.each([])("foo")',
       options: [{ fn: TestCaseName.it }],
       errors: [
         {
