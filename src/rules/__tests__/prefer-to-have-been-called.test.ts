@@ -85,6 +85,11 @@ ruleTester.run('prefer-to-have-been-called', rule, {
       output: 'expect(method).not.toHaveBeenCalled();',
       errors: [{ messageId: 'preferMatcher', column: 16, line: 1 }],
     },
+    {
+      code: 'expect(method).resolves.toHaveBeenCalledTimes(0).then(() => {});',
+      output: 'expect(method).resolves.not.toHaveBeenCalled().then(() => {});',
+      errors: [{ messageId: 'preferMatcher', column: 25, line: 1 }],
+    },
 
     {
       code: 'expect(method).toBeCalledTimes(0 as number);',
