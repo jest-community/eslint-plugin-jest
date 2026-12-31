@@ -35,7 +35,7 @@ function resolvesModule(
       return hasModulePath(path.resolve(basedir, moduleName), extensions);
     }
 
-    require.resolve(moduleName, mapped ? { paths: [basedir] } : undefined);
+    require.resolve(moduleName, { paths: [basedir] });
 
     return true;
   } catch (err: unknown) {
@@ -130,7 +130,7 @@ export default createRule<
         ),
       }),
     );
-    const basedir = path.dirname(context.filename);
+    const basedir = path.resolve(context.cwd, path.dirname(context.filename));
 
     function moduleExists(moduleName: string): boolean {
       for (const { pattern, targets } of mappings) {
