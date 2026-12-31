@@ -168,23 +168,29 @@ export const replaceAccessorFixer = (
   );
 };
 
+/**
+ * Removes "extra" arguments from the given function call, starting with the
+ * argument at the `from` index.
+ *
+ * This ensures that fixes produce valid code when arguments are wrapped in
+ * parentheses, and that a trailing comma is not left behind since those are
+ * a syntax error in calls before ES2017.
+ */
 export const removeExtraArgumentsFixer = (
   fixer: TSESLint.RuleFixer,
   context: TSESLint.RuleContext<string, unknown[]>,
   func: TSESTree.CallExpression,
   from: number,
 ): TSESLint.RuleFix => {
-  const firstArg = func.arguments[from];
-  const lastArg = func.arguments[func.arguments.length - 1];
+  const separator = context.sourceCode.getTokenAfter(
+    from === 0 ? (func.typeArguments ?? func.callee) : func.arguments[from - 1],
+    token => token.value === '(' || token.value === ',',
+  )!;
 
-  const { sourceCode } = context;
-  let tokenAfterLastParam = sourceCode.getTokenAfter(lastArg)!;
-
-  if (tokenAfterLastParam.value === ',') {
-    tokenAfterLastParam = sourceCode.getTokenAfter(tokenAfterLastParam)!;
-  }
-
-  return fixer.removeRange([firstArg.range[0], tokenAfterLastParam.range[0]]);
+  return fixer.replaceTextRange(
+    [separator.range[0], func.range[1]],
+    from === 0 ? '()' : ')',
+  );
 };
 
 export const findTopMostCallExpression = (
