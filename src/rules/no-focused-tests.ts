@@ -1,5 +1,9 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-import { createRule, getAccessorValue, parseJestFnCall } from './utils';
+import {
+  createRule,
+  getAccessorValue,
+  parseJestFnCall,
+  removeAccessorFixer,
+} from './utils';
 
 export default createRule({
   name: __filename,
@@ -41,7 +45,10 @@ export default createRule({
                     return null;
                   }
 
-                  return fixer.removeRange([node.range[0], node.range[0] + 1]);
+                  return fixer.replaceText(
+                    jestFnCall.head.node,
+                    jestFnCall.head.local.slice(1),
+                  );
                 },
               },
             ],
@@ -64,12 +71,7 @@ export default createRule({
           suggest: [
             {
               messageId: 'suggestRemoveFocus',
-              fix: fixer =>
-                fixer.removeRange([
-                  onlyNode.range[0] - 1 - (onlyNode.parent.optional ? 1 : 0),
-                  onlyNode.range[1] +
-                    Number(onlyNode.type !== AST_NODE_TYPES.Identifier),
-                ]),
+              fix: fixer => removeAccessorFixer(fixer, context, onlyNode),
             },
           ],
         });

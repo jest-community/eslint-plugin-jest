@@ -228,6 +228,79 @@ ruleTester.run('no-focused-tests', rule, {
       ],
     },
     {
+      code: 'it. only()',
+      errors: [
+        {
+          line: 1,
+          column: 5,
+          endLine: 1,
+          endColumn: 9,
+          messageId: 'focusedTest',
+          suggestions: [
+            {
+              messageId: 'suggestRemoveFocus',
+              output: 'it()',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'it[ "only" ]()',
+      errors: [
+        {
+          line: 1,
+          column: 5,
+          endLine: 1,
+          endColumn: 11,
+          messageId: 'focusedTest',
+          suggestions: [
+            {
+              messageId: 'suggestRemoveFocus',
+              output: 'it()',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'it?.["only"]()',
+      parserOptions: { ecmaVersion: 2020 },
+      errors: [
+        {
+          line: 1,
+          column: 6,
+          endLine: 1,
+          endColumn: 12,
+          messageId: 'focusedTest',
+          suggestions: [
+            {
+              messageId: 'suggestRemoveFocus',
+              output: 'it()',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: '(it).only()',
+      errors: [
+        {
+          line: 1,
+          column: 6,
+          endLine: 1,
+          endColumn: 10,
+          messageId: 'focusedTest',
+          suggestions: [
+            {
+              messageId: 'suggestRemoveFocus',
+              output: '(it)()',
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: 'test.only()',
       errors: [
         {
@@ -348,6 +421,24 @@ ruleTester.run('no-focused-tests', rule, {
             {
               messageId: 'suggestRemoveFocus',
               output: 'it()',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: '(fit)()',
+      errors: [
+        {
+          line: 1,
+          column: 2,
+          endLine: 1,
+          endColumn: 5,
+          messageId: 'focusedTest',
+          suggestions: [
+            {
+              messageId: 'suggestRemoveFocus',
+              output: '(it)()',
             },
           ],
         },
