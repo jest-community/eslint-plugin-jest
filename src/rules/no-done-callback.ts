@@ -3,7 +3,13 @@ import {
   type TSESLint,
   type TSESTree,
 } from '@typescript-eslint/utils';
-import { createRule, getNodeName, isFunction, parseJestFnCall } from './utils';
+import {
+  createRule,
+  getNodeName,
+  isFunction,
+  isIdentifier,
+  parseJestFnCall,
+} from './utils';
 
 const findCallbackArg = (
   node: TSESTree.CallExpression,
@@ -64,15 +70,21 @@ export default createRule({
         const callback = findCallbackArg(node, isJestEach, context);
         const callbackArgIndex = Number(isJestEach);
 
-        if (
-          !callback ||
-          !isFunction(callback) ||
-          callback.params.length !== 1 + callbackArgIndex
-        ) {
+        if (!callback || !isFunction(callback)) {
           return;
         }
 
-        const argument = callback.params[callbackArgIndex];
+        // TypeScript `this` parameters don't exist at runtime, so jest doesn't
+        // count them when deciding whether to pass a `done` callback
+        const paramsWithoutThis = callback.params.filter(
+          param => !isIdentifier(param, 'this'),
+        );
+
+        if (paramsWithoutThis.length !== 1 + callbackArgIndex) {
+          return;
+        }
+
+        const argument = paramsWithoutThis[callbackArgIndex];
 
         if (argument.type !== AST_NODE_TYPES.Identifier) {
           context.report({
@@ -100,14 +112,15 @@ export default createRule({
               messageId: 'suggestWrappingInPromise',
               data: { callback: argument.name },
               fix(fixer) {
-                const { body, params } = callback;
+                const { body } = callback;
 
                 const { sourceCode } = context;
                 const firstBodyToken = sourceCode.getFirstToken(body);
                 const lastBodyToken = sourceCode.getLastToken(body);
 
-                const [firstParam] = params;
-                const lastParam = params[params.length - 1];
+                const [firstParam] = paramsWithoutThis;
+                const lastParam =
+                  paramsWithoutThis[paramsWithoutThis.length - 1];
 
                 const tokenBeforeFirstParam =
                   sourceCode.getTokenBefore(firstParam);
@@ -132,7 +145,7 @@ export default createRule({
 
                 let argumentFix = fixer.replaceText(firstParam, '()');
 
-                if (isJestEach) {
+                if (callback.params.length > 1) {
                   const commaBeforeCallback =
                     sourceCode.getTokenBefore(lastParam)!;
 
