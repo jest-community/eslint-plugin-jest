@@ -1,3 +1,4 @@
+import dedent from 'dedent';
 import rule from '../prefer-to-have-been-called';
 import { FlatCompatRuleTester as RuleTester, espreeParser } from './test-utils';
 
@@ -60,6 +61,29 @@ ruleTester.run('prefer-to-have-been-called', rule, {
       code: 'expect(method).rejects.not.toHaveBeenCalledTimes(0);',
       output: 'expect(method).rejects.toHaveBeenCalled();',
       errors: [{ messageId: 'preferMatcher', column: 28, line: 1 }],
+    },
+
+    {
+      code: 'expect(method).toHaveBeenCalledTimes(0,);',
+      output: 'expect(method).not.toHaveBeenCalled();',
+      errors: [{ messageId: 'preferMatcher', column: 16, line: 1 }],
+    },
+    {
+      code: dedent`
+        expect(method).not.toHaveBeenCalledTimes(
+          0,
+        );
+      `,
+      output: dedent`
+        expect(method).toHaveBeenCalled(
+          );
+      `,
+      errors: [{ messageId: 'preferMatcher', column: 20, line: 1 }],
+    },
+    {
+      code: 'expect(method).toHaveBeenCalledTimes(0, 1, 2,);',
+      output: 'expect(method).not.toHaveBeenCalled();',
+      errors: [{ messageId: 'preferMatcher', column: 16, line: 1 }],
     },
 
     {
