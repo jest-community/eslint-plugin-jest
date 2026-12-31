@@ -11,6 +11,7 @@ import {
   isSupportedAccessor,
   parseJestFnCall,
   replaceAccessorFixer,
+  replaceWithNodeFixer,
 } from './utils';
 
 /**
@@ -79,22 +80,9 @@ export default createRule({
 
         context.report({
           fix(fixer) {
-            // Keep parentheses around the object and remove the entire accessor.
-            const accessor = context.sourceCode.getTokenAfter(
-              argument.object,
-              token => token.value !== ')',
-            )!;
-
-            if (
-              context.sourceCode
-                .getCommentsInside(argument)
-                .some(comment => comment.range[0] > accessor.range[0])
-            ) {
-              return null;
-            }
-
             return [
-              fixer.removeRange([accessor.range[0], argument.range[1]]),
+              // remove the "length" property accessor
+              replaceWithNodeFixer(fixer, context, argument, argument.object),
               replaceAccessorFixer(fixer, matcher, 'toHaveLength'),
             ];
           },

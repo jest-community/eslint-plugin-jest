@@ -8,6 +8,7 @@ import {
   isStringNode,
   parseJestFnCall,
   replaceAccessorFixer,
+  replaceWithNodeFixer,
   updateNotModifierFixer,
 } from './utils';
 
@@ -114,21 +115,18 @@ export default createRule({
 
         context.report({
           fix(fixer) {
-            const { sourceCode } = context;
-
             return [
               // replace the comparison argument with the left-hand side of the comparison
-              fixer.replaceText(
-                comparison,
-                sourceCode.getText(comparison.left),
-              ),
+              replaceWithNodeFixer(fixer, context, comparison, comparison.left),
               // the preferred matcher already accounts for any negation
               ...updateNotModifierFixer(fixer, context, jestFnCall, false),
               replaceAccessorFixer(fixer, matcher, preferredMatcher),
               // replace the matcher argument with the right-hand side of the comparison
-              fixer.replaceText(
-                matcherArg,
-                sourceCode.getText(comparison.right),
+              replaceWithNodeFixer(
+                fixer,
+                context,
+                jestFnCall.args[0],
+                comparison.right,
               ),
             ];
           },

@@ -173,6 +173,24 @@ export const replaceAccessorFixer = (
 };
 
 /**
+ * Replaces the given `node` with the source of the `replacement` node, wrapping
+ * it in parentheses if it would otherwise be parsed as multiple arguments.
+ */
+export const replaceWithNodeFixer = (
+  fixer: TSESLint.RuleFixer,
+  context: TSESLint.RuleContext<string, unknown[]>,
+  node: TSESTree.Node,
+  replacement: TSESTree.Node,
+): TSESLint.RuleFix => {
+  const text = context.sourceCode.getText(replacement);
+
+  return fixer.replaceText(
+    node,
+    replacement.type === AST_NODE_TYPES.SequenceExpression ? `(${text})` : text,
+  );
+};
+
+/**
  * Gets the token that starts the access of the given `property`, being either
  * a `.`, `?.`, or `[`.
  */

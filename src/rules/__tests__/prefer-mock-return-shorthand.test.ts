@@ -444,6 +444,18 @@ ruleTester.run('prefer-mock-return-shorthand', rule, {
 
   invalid: [
     {
+      code: 'jest.fn().mockImplementation(() => (1, 2))',
+      output: 'jest.fn().mockReturnValue((1, 2))',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockReturnValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: "jest.fn()['mockImplementation'](() => 1)",
       output: "jest.fn()['mockReturnValue'](1)",
       errors: [

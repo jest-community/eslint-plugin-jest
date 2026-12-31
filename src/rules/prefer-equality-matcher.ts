@@ -7,6 +7,7 @@ import {
   isBooleanLiteral,
   parseJestFnCall,
   replaceAccessorFixer,
+  replaceWithNodeFixer,
   updateNotModifierFixer,
 } from './utils';
 
@@ -71,14 +72,9 @@ export default createRule({
         const buildFixer =
           (equalityMatcher: string): TSESLint.ReportFixFunction =>
           fixer => {
-            const { sourceCode } = context;
-
             return [
               // replace the comparison argument with the left-hand side of the comparison
-              fixer.replaceText(
-                comparison,
-                sourceCode.getText(comparison.left),
-              ),
+              replaceWithNodeFixer(fixer, context, comparison, comparison.left),
               ...updateNotModifierFixer(
                 fixer,
                 context,
@@ -87,9 +83,11 @@ export default createRule({
               ),
               replaceAccessorFixer(fixer, matcher, equalityMatcher),
               // replace the matcher argument with the right-hand side of the comparison
-              fixer.replaceText(
-                matcherArg,
-                sourceCode.getText(comparison.right),
+              replaceWithNodeFixer(
+                fixer,
+                context,
+                jestFnCall.args[0],
+                comparison.right,
               ),
             ];
           };

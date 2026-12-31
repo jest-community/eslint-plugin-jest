@@ -4,6 +4,7 @@ import {
   createRule,
   getAccessorValue,
   parseJestFnCall,
+  replaceWithNodeFixer,
 } from './utils';
 
 export default createRule({
@@ -48,14 +49,12 @@ export default createRule({
           node: awaitNode,
           messageId: 'expectResolves',
           fix(fixer) {
-            const argumentText = context.sourceCode.getText(awaitNode.argument);
-
             const fixes = [
-              fixer.replaceText(
+              replaceWithNodeFixer(
+                fixer,
+                context,
                 awaitNode,
-                awaitNode.argument.type === AST_NODE_TYPES.SequenceExpression
-                  ? `(${argumentText})`
-                  : argumentText,
+                awaitNode.argument,
               ),
               fixer.insertTextAfter(parent, '.resolves'),
             ];

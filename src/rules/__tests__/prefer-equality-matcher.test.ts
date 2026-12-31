@@ -57,6 +57,19 @@ ruleTester.run('prefer-equality-matcher: ===', rule, {
       ],
     },
     {
+      code: 'expect((a, b) === (c, d)).toBe(true);',
+      errors: [
+        {
+          messageId: 'useEqualityMatcher',
+          suggestions: expectSuggestions(
+            equalityMatcher => `expect((a, b)).${equalityMatcher}((c, d));`,
+          ),
+          column: 27,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect(a === b,).toBe(true,);',
       parserOptions: { ecmaVersion: 2017 },
       errors: [
@@ -304,6 +317,27 @@ ruleTester.run('prefer-equality-matcher: !==', rule, {
             equalityMatcher => `expect(a).resolves.not.${equalityMatcher}(b);`,
           ),
           column: 30,
+          line: 1,
+        },
+      ],
+    },
+  ],
+});
+
+new RuleTester({
+  parser: require.resolve('@typescript-eslint/parser'),
+}).run('prefer-equality-matcher: typescript', rule, {
+  valid: [],
+  invalid: [
+    {
+      code: 'expect(a === b).toBe(true as boolean);',
+      errors: [
+        {
+          messageId: 'useEqualityMatcher',
+          suggestions: expectSuggestions(
+            equalityMatcher => `expect(a).${equalityMatcher}(b);`,
+          ),
+          column: 17,
           line: 1,
         },
       ],

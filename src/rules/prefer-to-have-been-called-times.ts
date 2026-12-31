@@ -4,6 +4,7 @@ import {
   isSupportedAccessor,
   parseJestFnCall,
   replaceAccessorFixer,
+  replaceWithNodeFixer,
 } from './utils';
 
 export default createRule({
@@ -69,10 +70,7 @@ export default createRule({
           fix(fixer) {
             return [
               // remove the "mock.calls" accessor chain
-              fixer.removeRange([
-                object.property.range[0] - 1,
-                argument.range[1],
-              ]),
+              replaceWithNodeFixer(fixer, context, argument, object.object),
               // replace the current matcher with "toHaveBeenCalledTimes"
               replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalledTimes'),
             ];

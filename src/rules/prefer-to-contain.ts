@@ -11,6 +11,7 @@ import {
   isSupportedAccessor,
   parseJestFnCall,
   replaceAccessorFixer,
+  replaceWithNodeFixer,
   updateNotModifierFixer,
 } from './utils';
 
@@ -89,18 +90,18 @@ export default createRule({
 
         context.report({
           fix(fixer) {
-            const { sourceCode } = context;
-
             // we need to negate the expectation if the current expected
             // value is itself negated by the "not" modifier
             const addNotModifier = matcherArg.value === hasNot;
 
             return [
               // remove the "includes" call entirely
-              fixer.removeRange([
-                includesCall.callee.property.range[0] - 1,
-                includesCall.range[1],
-              ]),
+              replaceWithNodeFixer(
+                fixer,
+                context,
+                includesCall,
+                includesCall.callee.object,
+              ),
               ...updateNotModifierFixer(
                 fixer,
                 context,
@@ -109,9 +110,11 @@ export default createRule({
               ),
               replaceAccessorFixer(fixer, matcher, 'toContain'),
               // replace the matcher argument with the value from the "includes"
-              fixer.replaceText(
+              replaceWithNodeFixer(
+                fixer,
+                context,
                 jestFnCall.args[0],
-                sourceCode.getText(includesCall.arguments[0]),
+                includesCall.arguments[0],
               ),
             ];
           },

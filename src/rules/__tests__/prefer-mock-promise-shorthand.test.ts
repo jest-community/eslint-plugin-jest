@@ -92,6 +92,18 @@ ruleTester.run('prefer-mock-promise-shorthand', rule, {
 
   invalid: [
     {
+      code: 'jest.fn().mockImplementation(() => Promise.resolve((1, 2)))',
+      output: 'jest.fn().mockResolvedValue((1, 2))',
+      errors: [
+        {
+          messageId: 'useMockShorthand',
+          data: { replacement: 'mockResolvedValue' },
+          column: 11,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: "jest.fn()['mockImplementation'](() => Promise.resolve(1))",
       output: "jest.fn()['mockResolvedValue'](1)",
       errors: [
