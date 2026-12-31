@@ -1,9 +1,10 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import {
   createRule,
   getAccessorValue,
   getFirstMatcherArg,
   parseJestFnCall,
+  removeExtraArgumentsFixer,
 } from './utils';
 
 export default createRule({
@@ -53,6 +54,9 @@ export default createRule({
           messageId: 'preferMatcher',
           node: matcher,
           fix(fixer) {
+            // the parsed node could be a call chained off the matcher, e.g. `.then()`
+            const matcherCall = matcher.parent
+              .parent as TSESTree.CallExpression;
             let replacementMatcher = '.not.toHaveBeenCalled';
 
             if (notModifier) {
@@ -61,10 +65,7 @@ export default createRule({
 
             return [
               // remove all the arguments to the matcher
-              fixer.removeRange([
-                jestFnCall.args[0].range[0],
-                jestFnCall.args[jestFnCall.args.length - 1].range[1],
-              ]),
+              removeExtraArgumentsFixer(fixer, context, matcherCall, 0),
               // replace the current matcher with "(.not).toHaveBeenCalled"
               fixer.replaceTextRange(
                 [
