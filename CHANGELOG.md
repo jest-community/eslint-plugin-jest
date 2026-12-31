@@ -1,3 +1,13 @@
+## [29.18.16](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.15...v29.18.16) (2026-12-31)
+
+### Bug Fixes
+
+* **consistent-test-it:** don't drop members from longer `each` chains ([#2119](https://github.com/jest-community/eslint-plugin-jest/issues/2119)) ([57756a9](https://github.com/jest-community/eslint-plugin-jest/commit/57756a91b7850b9b7b8c5f2d71a4525865155cb1)), references [#2037](https://github.com/jest-community/eslint-plugin-jest/issues/2037)
+* ensure valid syntax when removing extra arguments ([#2125](https://github.com/jest-community/eslint-plugin-jest/issues/2125)) ([3388d42](https://github.com/jest-community/eslint-plugin-jest/commit/3388d42833b4d5f611d75907e1d0a2312a3ca4f3))
+* **no-done-callback:** ignore TypeScript `this` parameters ([#2123](https://github.com/jest-community/eslint-plugin-jest/issues/2123)) ([ab0c837](https://github.com/jest-community/eslint-plugin-jest/commit/ab0c837dba55ed69f4883f4d3b84f59bad30156a))
+* **prefer-to-have-been-called:** remove trailing commas ([#2120](https://github.com/jest-community/eslint-plugin-jest/issues/2120)) ([8190f26](https://github.com/jest-community/eslint-plugin-jest/commit/8190f2615a2cdeb815e34e061044233ede161511))
+* **valid-expect:** support `finally` ([#2122](https://github.com/jest-community/eslint-plugin-jest/issues/2122)) ([efc0632](https://github.com/jest-community/eslint-plugin-jest/commit/efc0632cb4a76ea266451e2a98ca7e86e0725094))
+
 ## [29.18.15](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.14...v29.18.15) (2026-12-28)
 
 ### Bug Fixes

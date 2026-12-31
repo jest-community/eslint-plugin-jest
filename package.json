@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-jest",
-  "version": "29.18.15",
+  "version": "29.18.16",
   "description": "ESLint rules for Jest",
   "keywords": [
     "eslint",
