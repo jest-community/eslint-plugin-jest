@@ -108,7 +108,7 @@ const getParentIfThenified = (node: TSESTree.Node): TSESTree.Node => {
     grandParentNode?.type === AST_NODE_TYPES.CallExpression &&
     grandParentNode.callee.type === AST_NODE_TYPES.MemberExpression &&
     isSupportedAccessor(grandParentNode.callee.property) &&
-    ['then', 'catch'].includes(
+    ['then', 'catch', 'finally'].includes(
       getAccessorValue(grandParentNode.callee.property),
     )
   ) {
@@ -374,9 +374,9 @@ export default createRule<[Options], MessageIds>({
         const isParentArrayExpression =
           parentNode.parent.type === AST_NODE_TYPES.ArrayExpression;
         /**
-         * An async assertion can be chained with `then` or `catch` statements.
+         * An async assertion can be chained with `then`, `catch` or `finally` statements.
          * In that case our target CallExpression node is the one with
-         * the last `then` or `catch` statement.
+         * the last `then`, `catch` or `finally` statement.
          */
         const targetNode = getParentIfThenified(parentNode);
         const finalNode =
