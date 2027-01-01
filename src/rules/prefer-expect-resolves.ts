@@ -48,22 +48,18 @@ export default createRule({
         context.report({
           node: awaitNode,
           messageId: 'expectResolves',
-          fix(fixer) {
-            const fixes = [
-              replaceArgumentFixer(
-                fixer,
-                context,
-                awaitNode,
-                awaitNode.argument,
-              ),
-              fixer.insertTextAfter(parent, '.resolves'),
-            ];
+          *fix(fixer) {
+            yield replaceArgumentFixer(
+              fixer,
+              context,
+              awaitNode,
+              awaitNode.argument,
+            );
+            yield fixer.insertTextAfter(parent, '.resolves');
 
             if (node.parent.type !== AST_NODE_TYPES.AwaitExpression) {
-              fixes.push(fixer.insertTextBefore(node, 'await '));
+              yield fixer.insertTextBefore(node, 'await ');
             }
-
-            return fixes;
           },
         });
       }
