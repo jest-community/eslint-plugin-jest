@@ -56,7 +56,9 @@ export default createRule({
         // check if the second-to-last property in the chain is `mock`
         if (
           object.type !== AST_NODE_TYPES.MemberExpression ||
-          !isSupportedAccessor(object.property, 'mock')
+          !isSupportedAccessor(object.property, 'mock') ||
+          // "super" cannot be used as a value on its own
+          object.object.type === AST_NODE_TYPES.Super
         ) {
           return;
         }

@@ -22,6 +22,10 @@ ruleTester.run('prefer-to-have-been-called-times', rule, {
     'expect(fn.mock.calls).toEqual([]);',
     'expect(fn.mock.calls).toContain(1, 2, 3);',
     'expect().toHaveLength(1)',
+    {
+      code: 'class A extends B { check() { expect(super.mock.calls).toHaveLength(1); } }',
+      parserOptions: { ecmaVersion: 2015 },
+    },
   ],
 
   invalid: [
