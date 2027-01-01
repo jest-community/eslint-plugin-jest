@@ -14,6 +14,7 @@ import {
   parseJestFnCall,
   removeExtraArgumentsFixer,
   replaceAccessorFixer,
+  updateNotModifierFixer,
 } from './utils';
 
 const isNullLiteral = (node: TSESTree.Node): node is TSESTree.NullLiteral =>
@@ -72,18 +73,18 @@ const reportPreferToBe = (
         replaceAccessorFixer(fixer, expectFnCall.matcher, `toBe${whatToBe}`),
       ];
 
+      if (modifierNode) {
+        fixes.push(
+          ...updateNotModifierFixer(fixer, context, expectFnCall, false),
+        );
+      }
+
       if (expectFnCall.args.length && whatToBe !== '') {
         // the parsed node could be a call chained off the matcher, e.g. `.then()`
         const matcherCall = expectFnCall.matcher.parent
           .parent as TSESTree.CallExpression;
 
         fixes.push(removeExtraArgumentsFixer(fixer, context, matcherCall, 0));
-      }
-
-      if (modifierNode) {
-        fixes.push(
-          fixer.removeRange([modifierNode.range[0] - 1, modifierNode.range[1]]),
-        );
       }
 
       return fixes;

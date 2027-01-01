@@ -7,6 +7,8 @@ import {
   isBooleanLiteral,
   isStringNode,
   parseJestFnCall,
+  replaceAccessorFixer,
+  updateNotModifierFixer,
 } from './utils';
 
 const isString = (node: TSESTree.Node) => {
@@ -83,7 +85,6 @@ export default createRule({
 
         const {
           arguments: [comparison],
-          range: [, expectCallEnd],
         } = expect;
 
         const { matcher } = jestFnCall;
@@ -98,7 +99,6 @@ export default createRule({
           return;
         }
 
-        const [modifier] = jestFnCall.modifiers;
         const hasNot = jestFnCall.modifiers.some(
           nod => getAccessorValue(nod) === 'not',
         );
@@ -116,23 +116,15 @@ export default createRule({
           fix(fixer) {
             const { sourceCode } = context;
 
-            // preserve the existing modifier if it's not a negation
-            const modifierText =
-              modifier && getAccessorValue(modifier) !== 'not'
-                ? `.${getAccessorValue(modifier)}`
-                : '';
-
             return [
               // replace the comparison argument with the left-hand side of the comparison
               fixer.replaceText(
                 comparison,
                 sourceCode.getText(comparison.left),
               ),
-              // replace the current matcher & modifier with the preferred matcher
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                `${modifierText}.${preferredMatcher}`,
-              ),
+              // the preferred matcher already accounts for any negation
+              ...updateNotModifierFixer(fixer, context, jestFnCall, false),
+              replaceAccessorFixer(fixer, matcher, preferredMatcher),
               // replace the matcher argument with the right-hand side of the comparison
               fixer.replaceText(
                 matcherArg,

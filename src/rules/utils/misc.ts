@@ -12,7 +12,11 @@ import {
   isSupportedAccessor,
 } from './accessors';
 import { followTypeAssertionChain } from './followTypeAssertionChain';
-import { type ParsedExpectFnCall, isTypeOfJestFnCall } from './parseJestFnCall';
+import {
+  type KnownMemberExpressionProperty,
+  type ParsedExpectFnCall,
+  isTypeOfJestFnCall,
+} from './parseJestFnCall';
 
 const REPO_URL = 'https://github.com/jest-community/eslint-plugin-jest';
 
@@ -166,6 +170,64 @@ export const replaceAccessorFixer = (
     node,
     node.type === AST_NODE_TYPES.Identifier ? text : `'${text}'`,
   );
+};
+
+/**
+ * Gets the token that starts the access of the given `property`, being either
+ * a `.`, `?.`, or `[`.
+ */
+const getAccessToken = (
+  context: TSESLint.RuleContext<string, unknown[]>,
+  property: KnownMemberExpressionProperty,
+): TSESTree.Token =>
+  // the object could be wrapped in parentheses, which are not part of its range
+  context.sourceCode.getTokenAfter(
+    property.parent.object,
+    token => token.value !== ')',
+  )!;
+
+/**
+ * Removes the access of the given `property` from its object, regardless of if
+ * it is dot-based, bracket-based, or optional.
+ */
+export const removeAccessorFixer = (
+  fixer: TSESLint.RuleFixer,
+  context: TSESLint.RuleContext<string, unknown[]>,
+  property: KnownMemberExpressionProperty,
+): TSESLint.RuleFix =>
+  fixer.removeRange([
+    getAccessToken(context, property).range[0],
+    property.parent.range[1],
+  ]);
+
+/**
+ * Adds or removes the `not` modifier so that the given `expect` call is negated
+ * only if `negated` is `true`, without changing the rest of the chain.
+ */
+export const updateNotModifierFixer = (
+  fixer: TSESLint.RuleFixer,
+  context: TSESLint.RuleContext<string, unknown[]>,
+  expectFnCall: ParsedExpectFnCall,
+  negated: boolean,
+): TSESLint.RuleFix[] => {
+  const notModifier = expectFnCall.modifiers.find(
+    nod => getAccessorValue(nod) === 'not',
+  );
+
+  if (negated === Boolean(notModifier)) {
+    return [];
+  }
+
+  if (notModifier) {
+    return [removeAccessorFixer(fixer, context, notModifier)];
+  }
+
+  return [
+    fixer.insertTextBefore(
+      getAccessToken(context, expectFnCall.matcher),
+      '.not',
+    ),
+  ];
 };
 
 /**

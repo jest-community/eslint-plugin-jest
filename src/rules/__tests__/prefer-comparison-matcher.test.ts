@@ -43,7 +43,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)['${equalityMatcher}'](true);`,
-      output: `expect(value).${preferredMatcher}(1);`,
+      output: `expect(value)['${preferredMatcher}'](1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -79,7 +79,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)['${equalityMatcher}'](false);`,
-      output: `expect(value).${preferredMatcherWhenNegated}(1);`,
+      output: `expect(value)['${preferredMatcherWhenNegated}'](1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -163,7 +163,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)["resolves"].not.${equalityMatcher}(false);`,
-      output: `expect(value).resolves.${preferredMatcher}(1);`,
+      output: `expect(value)["resolves"].${preferredMatcher}(1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -175,7 +175,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)["resolves"]["not"].${equalityMatcher}(false);`,
-      output: `expect(value).resolves.${preferredMatcher}(1);`,
+      output: `expect(value)["resolves"].${preferredMatcher}(1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -187,7 +187,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)["resolves"]["not"]['${equalityMatcher}'](false);`,
-      output: `expect(value).resolves.${preferredMatcher}(1);`,
+      output: `expect(value)["resolves"]['${preferredMatcher}'](1);`,
       errors: [
         {
           messageId: 'useToBeComparison',

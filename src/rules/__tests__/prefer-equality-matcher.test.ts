@@ -167,7 +167,7 @@ ruleTester.run('prefer-equality-matcher: ===', rule, {
         {
           messageId: 'useEqualityMatcher',
           suggestions: expectSuggestions(
-            equalityMatcher => `expect(a).resolves.${equalityMatcher}(b);`,
+            equalityMatcher => `expect(a)["resolves"].${equalityMatcher}(b);`,
           ),
           column: 33,
           line: 1,
@@ -180,7 +180,8 @@ ruleTester.run('prefer-equality-matcher: ===', rule, {
         {
           messageId: 'useEqualityMatcher',
           suggestions: expectSuggestions(
-            equalityMatcher => `expect(a).resolves.${equalityMatcher}(b);`,
+            equalityMatcher =>
+              `expect(a)["resolves"]['${equalityMatcher}'](b);`,
           ),
           column: 36,
           line: 1,

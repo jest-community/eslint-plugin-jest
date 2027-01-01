@@ -3,7 +3,6 @@ import {
   type CallExpressionWithSingleArgument,
   EqualityMatcher,
   type KnownCallExpression,
-  ModifierName,
   createRule,
   getAccessorValue,
   getFirstMatcherArg,
@@ -11,6 +10,8 @@ import {
   isBooleanLiteral,
   isSupportedAccessor,
   parseJestFnCall,
+  replaceAccessorFixer,
+  updateNotModifierFixer,
 } from './utils';
 
 type FixableIncludesCallExpression = KnownCallExpression<'includes'> &
@@ -65,7 +66,6 @@ export default createRule({
 
         const {
           arguments: [includesCall],
-          range: [, expectCallEnd],
         } = expect;
 
         const { matcher } = jestFnCall;
@@ -101,13 +101,13 @@ export default createRule({
                 includesCall.callee.property.range[0] - 1,
                 includesCall.range[1],
               ]),
-              // replace the current matcher with "toContain", adding "not" if needed
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                addNotModifier
-                  ? `.${ModifierName.not}.toContain`
-                  : '.toContain',
+              ...updateNotModifierFixer(
+                fixer,
+                context,
+                jestFnCall,
+                addNotModifier,
               ),
+              replaceAccessorFixer(fixer, matcher, 'toContain'),
               // replace the matcher argument with the value from the "includes"
               fixer.replaceText(
                 jestFnCall.args[0],
