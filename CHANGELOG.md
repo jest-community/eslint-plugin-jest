@@ -1,3 +1,9 @@
+## [29.18.20](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.19...v29.18.20) (2027-01-01)
+
+### Bug Fixes
+
+* **prefer-expect-resolves:** ignore existing `resolves` and `rejects` modifiers ([#2137](https://github.com/jest-community/eslint-plugin-jest/issues/2137)) ([6f8464e](https://github.com/jest-community/eslint-plugin-jest/commit/6f8464eda0d405a04f8ad84bddf9b21aee518f84))
+
 ## [29.18.19](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.18...v29.18.19) (2027-01-01)
 
 ### Bug Fixes
