@@ -61,7 +61,7 @@ export default createRule({
             ];
 
             if (node.parent.type !== AST_NODE_TYPES.AwaitExpression) {
-              fixes.push(fixer.insertTextBefore(parent, 'await '));
+              fixes.push(fixer.insertTextBefore(node, 'await '));
             }
 
             return fixes;
