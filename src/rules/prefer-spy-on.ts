@@ -95,8 +95,8 @@ export default createRule({
           return;
         }
 
-        // operators like `??=` are used for properties that might not exist,
-        // for which `jest.spyOn()` throws an error
+        // logical assignments imply the property might not exist, in which case
+        // `jest.spyOn()` would throw an error, so we don't provide a fix
         if (operator !== '=') {
           context.report({ node, messageId: 'noConditionalMock' });
 
