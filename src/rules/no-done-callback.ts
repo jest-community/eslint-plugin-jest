@@ -115,8 +115,6 @@ export default createRule({
                 const { body } = callback;
 
                 const { sourceCode } = context;
-                const firstBodyToken = sourceCode.getFirstToken(body);
-                const lastBodyToken = sourceCode.getLastToken(body);
 
                 const [firstParam] = paramsWithoutThis;
                 const lastParam =
@@ -132,12 +130,7 @@ export default createRule({
                 }
 
                 /* istanbul ignore if */
-                if (
-                  !firstBodyToken ||
-                  !lastBodyToken ||
-                  !tokenBeforeFirstParam ||
-                  !tokenAfterLastParam
-                ) {
+                if (!tokenBeforeFirstParam || !tokenAfterLastParam) {
                   throw new Error(
                     `Unexpected null when attempting to fix ${context.filename} - please file a github issue at https://github.com/jest-community/eslint-plugin-jest`,
                   );
@@ -165,24 +158,31 @@ export default createRule({
 
                 const newCallback = argument.name;
 
-                let beforeReplacement = `new Promise(${newCallback} => `;
-                let afterReplacement = ')';
-                let replaceBefore = true;
-
                 if (body.type === AST_NODE_TYPES.BlockStatement) {
-                  const keyword = 'return';
-
-                  beforeReplacement = `${keyword} ${beforeReplacement}{`;
-                  afterReplacement += '}';
-                  replaceBefore = false;
+                  return [
+                    argumentFix,
+                    fixer.insertTextAfter(
+                      sourceCode.getFirstToken(body)!,
+                      `return new Promise(${newCallback} => {`,
+                    ),
+                    fixer.insertTextAfter(body, ')}'),
+                  ];
                 }
+
+                // the body could be wrapped in parentheses, which are not part
+                // of its range but are needed for objects and sequences
+                const arrowToken = sourceCode.getTokenBefore(
+                  body,
+                  token => token.value === '=>',
+                )!;
 
                 return [
                   argumentFix,
-                  replaceBefore
-                    ? fixer.insertTextBefore(firstBodyToken, beforeReplacement)
-                    : fixer.insertTextAfter(firstBodyToken, beforeReplacement),
-                  fixer.insertTextAfter(lastBodyToken, afterReplacement),
+                  fixer.insertTextAfter(
+                    arrowToken,
+                    ` new Promise(${newCallback} =>`,
+                  ),
+                  fixer.insertTextAfter(callback, ')'),
                 ];
               },
             },

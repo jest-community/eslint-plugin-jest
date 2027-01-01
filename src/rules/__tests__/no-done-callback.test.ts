@@ -142,6 +142,60 @@ ruleTester.run('no-done-callback', rule, {
       ],
     },
     {
+      code: 'test("something", done => ({ a: 1, b: done() }))',
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 19,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'test("something", () => new Promise(done => ({ a: 1, b: done() })))',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'test("something", done => (a(), done()))',
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 19,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'test("something", () => new Promise(done => (a(), done())))',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'test("something", done => ( /* comment */ done()))',
+      errors: [
+        {
+          messageId: 'noDoneCallback',
+          line: 1,
+          column: 19,
+          suggestions: [
+            {
+              messageId: 'suggestWrappingInPromise',
+              data: { callback: 'done' },
+              output:
+                'test("something", () => new Promise(done => ( /* comment */ done())))',
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: 'test("something", (done) => done())',
       errors: [
         {
