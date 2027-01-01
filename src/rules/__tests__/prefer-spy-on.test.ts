@@ -30,6 +30,16 @@ ruleTester.run('prefer-spy-on', rule, {
   ],
   invalid: [
     {
+      code: '(obj.a) = jest.fn();',
+      output: "jest.spyOn(obj, 'a').mockImplementation();",
+      errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
+    },
+    {
+      code: '(a, b)[c, d] = jest.fn((e, f));',
+      output: 'jest.spyOn((a, b), (c, d)).mockImplementation((e, f));',
+      errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
+    },
+    {
       code: 'obj.a = (jest.fn());',
       output: null,
       errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
@@ -206,7 +216,7 @@ ruleTester.run('prefer-spy-on', rule, {
     },
     {
       code: '(window as any).fetch = jest.fn()',
-      output: "jest.spyOn((window as any), 'fetch').mockImplementation()",
+      output: "jest.spyOn(window as any, 'fetch').mockImplementation()",
       parser: require.resolve('@typescript-eslint/parser'),
       errors: [
         {

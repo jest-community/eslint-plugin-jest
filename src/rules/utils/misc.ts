@@ -173,6 +173,19 @@ export const replaceAccessorFixer = (
 };
 
 /**
+ * Gets the source of the given `node` for use as an argument, wrapping it in
+ * parentheses if it would otherwise be parsed as multiple arguments.
+ */
+export const getArgumentText = (
+  context: TSESLint.RuleContext<string, unknown[]>,
+  node: TSESTree.Node,
+): string => {
+  const text = context.sourceCode.getText(node);
+
+  return node.type === AST_NODE_TYPES.SequenceExpression ? `(${text})` : text;
+};
+
+/**
  * Replaces the given `node` with the source of the `replacement` node, wrapping
  * it in parentheses if it would otherwise be parsed as multiple arguments.
  */
@@ -181,14 +194,8 @@ export const replaceWithNodeFixer = (
   context: TSESLint.RuleContext<string, unknown[]>,
   node: TSESTree.Node,
   replacement: TSESTree.Node,
-): TSESLint.RuleFix => {
-  const text = context.sourceCode.getText(replacement);
-
-  return fixer.replaceText(
-    node,
-    replacement.type === AST_NODE_TYPES.SequenceExpression ? `(${text})` : text,
-  );
-};
+): TSESLint.RuleFix =>
+  fixer.replaceText(node, getArgumentText(context, replacement));
 
 /**
  * Gets the token that starts the access of the given `property`, being either
