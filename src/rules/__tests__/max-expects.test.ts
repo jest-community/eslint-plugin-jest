@@ -255,8 +255,67 @@ ruleTester.run('max-expects', rule, {
       `,
       options: [{ max: 5 }],
     },
+    dedent`
+      function myHelper1() {
+        expect(true).toBeDefined();
+        expect(true).toBeDefined();
+        expect(true).toBeDefined();
+      }
+
+      function myHelper2() {
+        expect(true).toBeDefined();
+        expect(true).toBeDefined();
+        expect(true).toBeDefined();
+      }
+    `,
+    dedent`
+      test('should pass', () => {
+        function myHelper() {
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+        }
+
+        expect(true).toBeDefined();
+        expect(true).toBeDefined();
+        expect(true).toBeDefined();
+      });
+    `,
   ],
   invalid: [
+    {
+      code: dedent`
+        function myTest() {
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+        }
+
+        test('should not pass', myTest);
+      `,
+      errors: [{ messageId: 'exceededMaxAssertion', line: 7, column: 3 }],
+    },
+    {
+      code: dedent`
+        test('should not pass', () => {
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+
+          function myHelper() {
+            expect(true).toBeDefined();
+          }
+
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+          expect(true).toBeDefined();
+        });
+      `,
+      errors: [{ messageId: 'exceededMaxAssertion', line: 12, column: 3 }],
+    },
     {
       code: dedent`
         test('should not pass', function () {
