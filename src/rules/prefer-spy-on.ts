@@ -72,6 +72,8 @@ export default createRule({
     },
     messages: {
       useJestSpyOn: 'Use jest.spyOn() instead',
+      noConditionalMock:
+        'Ensure this property always exists, then use jest.spyOn() instead',
     },
     fixable: 'code',
     schema: [],
@@ -81,7 +83,7 @@ export default createRule({
   create(context) {
     return {
       AssignmentExpression(node) {
-        const { left, right } = node;
+        const { left, operator, right } = node;
 
         // private fields cannot be spied on, and "super" cannot be used as a
         // value on its own
@@ -96,6 +98,14 @@ export default createRule({
         const jestFnCall = getJestFnCall(right);
 
         if (!jestFnCall) {
+          return;
+        }
+
+        // logical assignments imply the property might not exist, in which case
+        // `jest.spyOn()` would throw an error, so we don't provide a fix
+        if (operator !== '=') {
+          context.report({ node, messageId: 'noConditionalMock' });
+
           return;
         }
 
