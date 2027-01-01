@@ -12,6 +12,8 @@ import type {
 /**
  * Replaces an accessor node with the given `text`, surrounding it in quotes if required.
  *
+ * Only the name is replaced, leaving the `.`, `?.`, or brackets as they are.
+ *
  * This ensures that fixes produce valid code when replacing both dot-based and
  * bracket-based property accessors.
  */
@@ -40,16 +42,16 @@ export const getArgumentText = (
 };
 
 /**
- * Replaces the given `node` with the source of the `replacement` node, wrapping
- * it in parentheses if it would otherwise be parsed as multiple arguments.
+ * Replaces the given `argument` with the source of the `replacement` node,
+ * wrapping it in parentheses if it would otherwise be parsed as multiple arguments.
  */
-export const replaceWithNodeFixer = (
+export const replaceArgumentFixer = (
   fixer: TSESLint.RuleFixer,
   context: TSESLint.RuleContext<string, unknown[]>,
-  node: TSESTree.Node,
+  argument: TSESTree.Node,
   replacement: TSESTree.Node,
 ): TSESLint.RuleFix =>
-  fixer.replaceText(node, getArgumentText(context, replacement));
+  fixer.replaceText(argument, getArgumentText(context, replacement));
 
 /**
  * Gets the token that starts the access of the given `property`, being either

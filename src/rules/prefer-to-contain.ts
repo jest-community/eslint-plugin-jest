@@ -11,7 +11,7 @@ import {
   isSupportedAccessor,
   parseJestFnCall,
   replaceAccessorFixer,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
   updateNotModifierFixer,
 } from './utils';
 
@@ -96,7 +96,7 @@ export default createRule({
 
             return [
               // remove the "includes" call entirely
-              replaceWithNodeFixer(
+              replaceArgumentFixer(
                 fixer,
                 context,
                 includesCall,
@@ -110,7 +110,7 @@ export default createRule({
               ),
               replaceAccessorFixer(fixer, matcher, 'toContain'),
               // replace the matcher argument with the value from the "includes"
-              replaceWithNodeFixer(
+              replaceArgumentFixer(
                 fixer,
                 context,
                 jestFnCall.args[0],

@@ -4,7 +4,7 @@ import {
   createRule,
   getAccessorValue,
   parseJestFnCall,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
 } from './utils';
 
 export default createRule({
@@ -50,7 +50,7 @@ export default createRule({
           messageId: 'expectResolves',
           fix(fixer) {
             const fixes = [
-              replaceWithNodeFixer(
+              replaceArgumentFixer(
                 fixer,
                 context,
                 awaitNode,

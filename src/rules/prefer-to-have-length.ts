@@ -11,7 +11,7 @@ import {
   isSupportedAccessor,
   parseJestFnCall,
   replaceAccessorFixer,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
 } from './utils';
 
 /**
@@ -82,7 +82,7 @@ export default createRule({
           fix(fixer) {
             return [
               // remove the "length" property accessor
-              replaceWithNodeFixer(fixer, context, argument, argument.object),
+              replaceArgumentFixer(fixer, context, argument, argument.object),
               replaceAccessorFixer(fixer, matcher, 'toHaveLength'),
             ];
           },

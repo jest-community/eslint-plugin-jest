@@ -8,7 +8,7 @@ import {
   isFunction,
   isSupportedAccessor,
   replaceAccessorFixer,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -84,7 +84,7 @@ export default createRule({
             // whereas for Jest they're required so use an explicit undefined
             // if no argument is being passed to the call we're replacing
             innerArgNode.arguments.length === 1
-              ? replaceWithNodeFixer(
+              ? replaceArgumentFixer(
                   fixer,
                   context,
                   outerArgNode,

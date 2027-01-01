@@ -5,7 +5,7 @@ import {
   getAccessorValue,
   isFunction,
   parseJestFnCall,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
 } from './utils';
 
 export default createRule({
@@ -84,7 +84,7 @@ export default createRule({
             messageId: 'noAsyncWrapperForExpectedPromise',
             fix(fixer) {
               return [
-                replaceWithNodeFixer(
+                replaceArgumentFixer(
                   fixer,
                   context,
                   awaitNode,

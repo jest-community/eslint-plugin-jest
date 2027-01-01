@@ -6,7 +6,7 @@ import {
   isFunction,
   isSupportedAccessor,
   replaceAccessorFixer,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -103,7 +103,7 @@ export default createRule({
           fix(fixer) {
             return [
               replaceAccessorFixer(fixer, property, replacement),
-              replaceWithNodeFixer(fixer, context, arg, returnNode),
+              replaceArgumentFixer(fixer, context, arg, returnNode),
             ];
           },
         });

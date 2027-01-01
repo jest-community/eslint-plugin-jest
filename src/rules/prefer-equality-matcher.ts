@@ -7,7 +7,7 @@ import {
   isBooleanLiteral,
   parseJestFnCall,
   replaceAccessorFixer,
-  replaceWithNodeFixer,
+  replaceArgumentFixer,
   updateNotModifierFixer,
 } from './utils';
 
@@ -74,7 +74,7 @@ export default createRule({
           fixer => {
             return [
               // replace the comparison argument with the left-hand side of the comparison
-              replaceWithNodeFixer(fixer, context, comparison, comparison.left),
+              replaceArgumentFixer(fixer, context, comparison, comparison.left),
               ...updateNotModifierFixer(
                 fixer,
                 context,
@@ -83,7 +83,7 @@ export default createRule({
               ),
               replaceAccessorFixer(fixer, matcher, equalityMatcher),
               // replace the matcher argument with the right-hand side of the comparison
-              replaceWithNodeFixer(
+              replaceArgumentFixer(
                 fixer,
                 context,
                 jestFnCall.args[0],
