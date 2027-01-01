@@ -26,6 +26,31 @@ ruleTester.run('prefer-spy-on', rule, {
   ],
   invalid: [
     {
+      code: 'obj.a = (jest.fn());',
+      output: null,
+      errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
+    },
+    {
+      code: 'obj.a = (jest.fn()).mockReturnValue(1);',
+      output: null,
+      errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
+    },
+    {
+      code: 'obj.a = (jest.fn().mockReturnValue(1));',
+      output: null,
+      errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
+    },
+    {
+      code: 'obj.a = (jest.fn)();',
+      output: "jest.spyOn(obj, 'a').mockImplementation();",
+      errors: [{ messageId: 'useJestSpyOn', column: 1, line: 1 }],
+    },
+    {
+      code: '(obj.a = jest.fn());',
+      output: "(jest.spyOn(obj, 'a').mockImplementation());",
+      errors: [{ messageId: 'useJestSpyOn', column: 2, line: 1 }],
+    },
+    {
       code: 'obj.a = jest.fn(); const test = 10;',
       output: "jest.spyOn(obj, 'a').mockImplementation(); const test = 10;",
       errors: [

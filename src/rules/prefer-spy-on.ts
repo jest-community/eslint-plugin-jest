@@ -101,6 +101,11 @@ export default createRule({
           node,
           messageId: 'useJestSpyOn',
           fix(fixer) {
+            // removing the assignment would leave the parentheses unbalanced
+            if (context.sourceCode.getTokenBefore(jestFnCall)?.value === '(') {
+              return null;
+            }
+
             const leftPropQuote =
               left.property.type === AST_NODE_TYPES.Identifier && !left.computed
                 ? "'"
