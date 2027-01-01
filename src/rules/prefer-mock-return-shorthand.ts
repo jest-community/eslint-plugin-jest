@@ -5,6 +5,7 @@ import {
   getAccessorValue,
   isFunction,
   isSupportedAccessor,
+  replaceAccessorFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -100,7 +101,7 @@ export default createRule({
           data: { replacement },
           fix(fixer) {
             return [
-              fixer.replaceText(property, replacement),
+              replaceAccessorFixer(fixer, property, replacement),
               fixer.replaceText(arg, context.sourceCode.getText(returnNode)),
             ];
           },
