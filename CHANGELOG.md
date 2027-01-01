@@ -1,3 +1,11 @@
+## [29.19.2](https://github.com/jest-community/eslint-plugin-jest/compare/v29.19.1...v29.19.2) (2027-01-01)
+
+### Bug Fixes
+
+* **max-expects:** count function declarations separately ([#2152](https://github.com/jest-community/eslint-plugin-jest/issues/2152)) ([a88e13b](https://github.com/jest-community/eslint-plugin-jest/commit/a88e13b5397c35e11c89bd2315648feb08284e5f))
+* **no-conditional-expect:** allow `expect`s before `.catch(done)` ([#2110](https://github.com/jest-community/eslint-plugin-jest/issues/2110)) ([45c0363](https://github.com/jest-community/eslint-plugin-jest/commit/45c0363eab3782304b9094dd96da81f6e5de2f41))
+* **no-conditional-expect:** don't treat code after a test function declaration as being in a test ([#2151](https://github.com/jest-community/eslint-plugin-jest/issues/2151)) ([56058d4](https://github.com/jest-community/eslint-plugin-jest/commit/56058d4f116517536b72793a382c02cd4ca6930d))
+
 ## [29.19.1](https://github.com/jest-community/eslint-plugin-jest/compare/v29.19.0...v29.19.1) (2027-01-01)
 
 ### Bug Fixes
