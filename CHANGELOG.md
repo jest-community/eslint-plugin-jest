@@ -1,3 +1,9 @@
+## [29.18.17](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.16...v29.18.17) (2027-01-01)
+
+### Bug Fixes
+
+* **prefer-spy-on:** ignore private fields ([#2112](https://github.com/jest-community/eslint-plugin-jest/issues/2112)) ([9644bb7](https://github.com/jest-community/eslint-plugin-jest/commit/9644bb72526654d087906f62328f2a1effbf5152))
+
 ## [29.18.16](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.15...v29.18.16) (2026-12-31)
 
 ### Bug Fixes
