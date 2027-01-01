@@ -141,9 +141,6 @@ const isAcceptableReturnNode = (
   ].includes(node.type);
 };
 
-const promiseArrayExceptionKey = ({ start, end }: TSESTree.SourceLocation) =>
-  `${start.line}:${start.column}-${end.line}:${end.column}`;
-
 interface Options {
   alwaysAwait?: boolean;
   asyncMatchers?: string[];
@@ -225,7 +222,6 @@ export default createRule<[Options], MessageIds>({
     ],
   ) {
     // Context state
-    const arrayExceptions = new Set<string>();
     const descriptors: Array<{
       node: TSESTree.Node;
       messageId: Extract<
@@ -233,19 +229,6 @@ export default createRule<[Options], MessageIds>({
         'asyncMustBeAwaited' | 'promisesWithAsyncAssertionsMustBeAwaited'
       >;
     }> = [];
-
-    const pushPromiseArrayException = (loc: TSESTree.SourceLocation) =>
-      arrayExceptions.add(promiseArrayExceptionKey(loc));
-
-    /**
-     * Promise method that accepts an array of promises,
-     * (eg. Promise.all), will throw warnings for the each
-     * unawaited or non-returned promise. To avoid throwing
-     * multiple warnings, we check if there is a warning in
-     * the given location.
-     */
-    const promiseArrayExceptionExists = (loc: TSESTree.SourceLocation) =>
-      arrayExceptions.has(promiseArrayExceptionKey(loc));
 
     const findTopMostMemberExpression = (
       node: TSESTree.MemberExpression,
@@ -378,10 +361,10 @@ export default createRule<[Options], MessageIds>({
 
         if (
           finalNode.parent &&
-          // If node is not awaited or returned
           !isAcceptableReturnNode(finalNode.parent, !alwaysAwait) &&
-          // if we didn't warn user already
-          !promiseArrayExceptionExists(finalNode.loc)
+          // multiple assertions can resolve to the same promise, e.g. `Promise.all([...])`
+          // or `.then(() => expect(...).resolves...)`, which should only be reported once
+          !descriptors.some(({ node }) => node === finalNode)
         ) {
           descriptors.push({
             node: finalNode,
@@ -391,7 +374,6 @@ export default createRule<[Options], MessageIds>({
                 : 'promisesWithAsyncAssertionsMustBeAwaited',
           });
         }
-        pushPromiseArrayException(finalNode.loc);
       },
       'Program:exit'() {
         const fixes: TSESLint.RuleFix[] = [];
