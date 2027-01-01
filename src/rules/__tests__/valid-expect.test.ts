@@ -1355,6 +1355,83 @@ ruleTester.run('valid-expect', rule, {
     },
     {
       code: dedent`
+        test("valid-expect", () => {
+          expect(functionReturningAPromise()).resolves.toEqual(1).then(() => expect(Promise.resolve(2)).resolves.toBe(1));
+        });
+      `,
+      output: dedent`
+        test("valid-expect", async () => {
+          await expect(functionReturningAPromise()).resolves.toEqual(1).then(() => expect(Promise.resolve(2)).resolves.toBe(1));
+        });
+      `,
+      errors: [
+        {
+          line: 2,
+          column: 3,
+          endColumn: 114,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+      ],
+    },
+    {
+      code: dedent`
+        test("valid-expect", () => {
+          return expect(functionReturningAPromise()).resolves.toEqual(1).then(() => expect(Promise.resolve(2)).resolves.toBe(1));
+        });
+      `,
+      output: dedent`
+        test("valid-expect", async () => {
+          await expect(functionReturningAPromise()).resolves.toEqual(1).then(() => expect(Promise.resolve(2)).resolves.toBe(1));
+        });
+      `,
+      options: [{ alwaysAwait: true }],
+      errors: [
+        {
+          line: 2,
+          column: 10,
+          endColumn: 121,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: '' },
+        },
+      ],
+    },
+    {
+      code: dedent`
+        test("valid-expect", () => {
+          return expect(functionReturningAPromise()).resolves.toEqual(1).then(() => {
+            return expect(Promise.resolve(2)).resolves.toBe(1);
+          });
+        });
+      `,
+      output: dedent`
+        test("valid-expect", async () => {
+          await expect(functionReturningAPromise()).resolves.toEqual(1).then(async () => {
+            await expect(Promise.resolve(2)).resolves.toBe(1);
+          });
+        });
+      `,
+      options: [{ alwaysAwait: true }],
+      errors: [
+        {
+          line: 2,
+          column: 10,
+          endLine: 4,
+          endColumn: 5,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: '' },
+        },
+        {
+          line: 3,
+          column: 12,
+          endColumn: 55,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: '' },
+        },
+      ],
+    },
+    {
+      code: dedent`
         test("valid-expect", async () => {
           await expect(Promise.resolve(1));
         });

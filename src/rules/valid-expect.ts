@@ -368,12 +368,6 @@ export default createRule<[Options], MessageIds>({
           return;
         }
         /**
-         * If parent node is an array expression, we'll report the warning,
-         * for the array object, not for each individual assertion.
-         */
-        const isParentArrayExpression =
-          parentNode.parent.type === AST_NODE_TYPES.ArrayExpression;
-        /**
          * An async assertion can be chained with `then`, `catch` or `finally` statements.
          * In that case our target CallExpression node is the one with
          * the last `then`, `catch` or `finally` statement.
@@ -397,9 +391,7 @@ export default createRule<[Options], MessageIds>({
                 : 'promisesWithAsyncAssertionsMustBeAwaited',
           });
         }
-        if (isParentArrayExpression) {
-          pushPromiseArrayException(finalNode.loc);
-        }
+        pushPromiseArrayException(finalNode.loc);
       },
       'Program:exit'() {
         const fixes: TSESLint.RuleFix[] = [];
@@ -441,11 +433,12 @@ export default createRule<[Options], MessageIds>({
                   : null;
 
               if (alwaysAwait && returnStatement) {
-                const sourceCodeText =
-                  context.sourceCode.getText(returnStatement);
-                const replacedText = sourceCodeText.replace('return', 'await');
-
-                fixes.push(fixer.replaceText(returnStatement, replacedText));
+                fixes.push(
+                  fixer.replaceText(
+                    context.sourceCode.getFirstToken(returnStatement)!,
+                    'await',
+                  ),
+                );
               } else {
                 fixes.push(fixer.insertTextBefore(node, 'await '));
               }
