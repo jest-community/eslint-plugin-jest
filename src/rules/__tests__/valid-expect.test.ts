@@ -132,12 +132,147 @@ ruleTester.run('valid-expect', rule, {
       code: 'test("valid-expect", async () => { expect(Promise.resolve(2)).toResolve(); });',
       options: [{ asyncMatchers: ['toResolveWith'] }],
     },
+    // stored in a variable that is awaited or returned later
+    dedent`
+      test('rejects', async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        await jest.advanceTimersByTimeAsync(1000);
+        await assertion;
+      });
+    `,
+    dedent`
+      test('rejects', () => {
+        const assertion = expect(promise).rejects.toThrow();
+        jest.runAllTimers();
+        return assertion;
+      });
+    `,
+    dedent`
+      test('rejects', () => {
+        const assertion = expect(promise).rejects.toThrow();
+        jest.runAllTimers();
+        return assertion.then(() => {
+          expect(onError).toHaveBeenCalled();
+        });
+      });
+    `,
+    dedent`
+      test('rejects', async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        await Promise.all([assertion, jest.runAllTimersAsync()]);
+      });
+    `,
+    dedent`
+      test('settles', async () => {
+        const assertions = Promise.all([
+          expect(first).rejects.toThrow(),
+          expect(second).resolves.toBe(1),
+        ]);
+        await jest.runAllTimersAsync();
+        await assertions;
+      });
+    `,
+    dedent`
+      test('settles', async () => {
+        const assertion = fails
+          ? expect(promise).rejects.toThrow()
+          : expect(promise).resolves.toBe(1);
+        await jest.runAllTimersAsync();
+        await assertion;
+      });
+    `,
+    dedent`
+      test('rejects', async () => {
+        const assertion = expect(promise).rejects.toThrow();
+        await (fails ? assertion : promise);
+      });
+    `,
+    {
+      code: dedent`
+        test('rejects', async () => {
+          const assertion = expect(promise).rejects.toThrow();
+          await jest.runAllTimersAsync();
+          await assertion;
+        });
+      `,
+      options: [{ alwaysAwait: true }],
+    },
     {
       code: 'expect().pass();',
       options: [{ minArgs: 0 }],
     },
   ],
   invalid: [
+    // stored in a variable that is never awaited
+    {
+      code: dedent`
+        test('rejects', async () => {
+          const assertion = expect(promise).rejects.toThrow();
+          await jest.runAllTimersAsync();
+        });
+      `,
+      output: dedent`
+        test('rejects', async () => {
+          const assertion = await expect(promise).rejects.toThrow();
+          await jest.runAllTimersAsync();
+        });
+      `,
+      errors: [
+        {
+          line: 2,
+          column: 21,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+      ],
+    },
+    {
+      code: dedent`
+        test('rejects', async () => {
+          const assertion = expect(promise).rejects.toThrow();
+          assertions.push(assertion);
+          await other;
+        });
+      `,
+      output: dedent`
+        test('rejects', async () => {
+          const assertion = await expect(promise).rejects.toThrow();
+          assertions.push(assertion);
+          await other;
+        });
+      `,
+      errors: [
+        {
+          line: 2,
+          column: 21,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: ' or returned' },
+        },
+      ],
+    },
+    {
+      code: dedent`
+        test('rejects', async () => {
+          const assertion = expect(promise).rejects.toThrow();
+          return assertion;
+        });
+      `,
+      output: dedent`
+        test('rejects', async () => {
+          const assertion = await expect(promise).rejects.toThrow();
+          return assertion;
+        });
+      `,
+      options: [{ alwaysAwait: true }],
+      errors: [
+        {
+          line: 2,
+          column: 21,
+          messageId: 'asyncMustBeAwaited',
+          data: { orReturned: '' },
+        },
+      ],
+    },
     {
       code: "test('x', async () => { expect(p).resolves.toBe(1)[a ? 'then' : 'catch'](() => {}); });",
       output:
