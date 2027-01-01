@@ -162,10 +162,7 @@ export default createRule<
       },
       'ArrowFunctionExpression:exit'(node: TSESTree.ArrowFunctionExpression) {
         // only arrow functions that were pushed on entry should be popped
-        if (
-          node.parent.type !== AST_NODE_TYPES.CallExpression &&
-          callStack[callStack.length - 1] === 'arrow'
-        ) {
+        if (node.parent.type !== AST_NODE_TYPES.CallExpression) {
           callStack.pop();
         }
       },
