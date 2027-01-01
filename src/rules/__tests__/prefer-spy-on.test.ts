@@ -20,6 +20,10 @@ ruleTester.run('prefer-spy-on', rule, {
     'mockObj = { mock: jest.fn() }',
     'window[`${name}`] = jest[`fn${expression}`]()',
     {
+      code: 'class A extends B { mock() { super.fetch = jest.fn(); } }',
+      parserOptions: { ecmaVersion: 2015 },
+    },
+    {
       code: 'class A { #b; c() { this.#b = jest.fn(); } }',
       parserOptions: { ecmaVersion: 2022 },
     },

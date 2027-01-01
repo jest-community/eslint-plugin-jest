@@ -76,7 +76,9 @@ export default createRule({
           matcherArg.type === AST_NODE_TYPES.SpreadElement ||
           !EqualityMatcher.hasOwnProperty(getAccessorValue(matcher)) ||
           !isBooleanLiteral(matcherArg) ||
-          !isFixableIncludesCallExpression(includesCall)
+          !isFixableIncludesCallExpression(includesCall) ||
+          // "super" cannot be used as a value on its own
+          includesCall.callee.object.type === AST_NODE_TYPES.Super
         ) {
           return;
         }

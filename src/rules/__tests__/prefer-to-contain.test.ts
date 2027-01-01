@@ -36,6 +36,10 @@ ruleTester.run('prefer-to-contain', rule, {
     'expect(a.includes(...[])).toBe(true)',
     'expect(a.includes(b)).toBe(...true)',
     'expect(a);',
+    {
+      code: 'class A extends B { check() { expect(super.includes(b)).toBe(true); } }',
+      parserOptions: { ecmaVersion: 2015 },
+    },
   ],
   invalid: [
     {

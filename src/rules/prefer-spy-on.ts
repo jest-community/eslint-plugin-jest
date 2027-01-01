@@ -83,10 +83,12 @@ export default createRule({
       AssignmentExpression(node) {
         const { left, right } = node;
 
-        // private fields cannot be spied on
+        // private fields cannot be spied on, and "super" cannot be used as a
+        // value on its own
         if (
           left.type !== AST_NODE_TYPES.MemberExpression ||
-          left.property.type === AST_NODE_TYPES.PrivateIdentifier
+          left.property.type === AST_NODE_TYPES.PrivateIdentifier ||
+          left.object.type === AST_NODE_TYPES.Super
         ) {
           return;
         }
