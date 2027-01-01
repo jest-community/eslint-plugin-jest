@@ -41,7 +41,7 @@ const suggestRemovingExtraArguments = (
   from: number,
 ): TSESLint.ReportSuggestionArray<MessageIds>[0] => ({
   messageId: 'suggestRemovingExtraArguments',
-  fix: fixer => removeExtraArgumentsFixer(fixer, context, func, from),
+  fix: () => removeExtraArgumentsFixer(context, func, from),
 });
 
 interface RuleOptions {

@@ -114,19 +114,14 @@ export default createRule({
         }
 
         context.report({
-          fix: fixer => [
+          fix: () => [
             // replace the comparison argument with the left-hand side of the comparison
-            replaceArgumentFixer(fixer, context, comparison, comparison.left),
+            replaceArgumentFixer(context, comparison, comparison.left),
             // the preferred matcher already accounts for any negation
-            ...updateNotModifierFixer(fixer, context, jestFnCall, false),
-            replaceAccessorFixer(fixer, matcher, preferredMatcher),
+            ...updateNotModifierFixer(context, jestFnCall, false),
+            replaceAccessorFixer(matcher, preferredMatcher),
             // replace the matcher argument with the right-hand side of the comparison
-            replaceArgumentFixer(
-              fixer,
-              context,
-              jestFnCall.args[0],
-              comparison.right,
-            ),
+            replaceArgumentFixer(context, jestFnCall.args[0], comparison.right),
           ],
           messageId: 'useToBeComparison',
           data: { preferredMatcher },

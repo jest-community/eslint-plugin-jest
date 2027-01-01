@@ -89,26 +89,23 @@ export default createRule({
         );
 
         context.report({
-          fix: fixer => [
+          fix: () => [
             // remove the "includes" call entirely
             replaceArgumentFixer(
-              fixer,
               context,
               includesCall,
               includesCall.callee.object,
             ),
             ...updateNotModifierFixer(
-              fixer,
               context,
               jestFnCall,
               // we need to negate the expectation if the current expected
               // value is itself negated by the "not" modifier
               matcherArg.value === hasNot,
             ),
-            replaceAccessorFixer(fixer, matcher, 'toContain'),
+            replaceAccessorFixer(matcher, 'toContain'),
             // replace the matcher argument with the value from the "includes"
             replaceArgumentFixer(
-              fixer,
               context,
               jestFnCall.args[0],
               includesCall.arguments[0],

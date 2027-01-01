@@ -75,24 +75,13 @@ export default createRule({
             equalityMatcher => ({
               messageId: 'suggestEqualityMatcher',
               data: { equalityMatcher },
-              fix: fixer => [
+              fix: () => [
                 // replace the comparison argument with the left-hand side of the comparison
-                replaceArgumentFixer(
-                  fixer,
-                  context,
-                  comparison,
-                  comparison.left,
-                ),
-                ...updateNotModifierFixer(
-                  fixer,
-                  context,
-                  jestFnCall,
-                  addNotModifier,
-                ),
-                replaceAccessorFixer(fixer, matcher, equalityMatcher),
+                replaceArgumentFixer(context, comparison, comparison.left),
+                ...updateNotModifierFixer(context, jestFnCall, addNotModifier),
+                replaceAccessorFixer(matcher, equalityMatcher),
                 // replace the matcher argument with the right-hand side of the comparison
                 replaceArgumentFixer(
-                  fixer,
                   context,
                   jestFnCall.args[0],
                   comparison.right,

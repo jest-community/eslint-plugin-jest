@@ -54,7 +54,7 @@ export default createRule({
             messageId: 'replaceAlias',
             data: { alias, canonical },
             node: matcher,
-            fix: fixer => replaceAccessorFixer(fixer, matcher, canonical),
+            fix: () => replaceAccessorFixer(matcher, canonical),
           });
         }
       },

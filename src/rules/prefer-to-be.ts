@@ -67,15 +67,11 @@ const reportPreferToBe = (
 ) => {
   context.report({
     messageId: `useToBe${whatToBe}`,
-    *fix(fixer) {
-      yield replaceAccessorFixer(
-        fixer,
-        expectFnCall.matcher,
-        `toBe${whatToBe}`,
-      );
+    *fix() {
+      yield replaceAccessorFixer(expectFnCall.matcher, `toBe${whatToBe}`);
 
       if (removeNot) {
-        yield* updateNotModifierFixer(fixer, context, expectFnCall, false);
+        yield* updateNotModifierFixer(context, expectFnCall, false);
       }
 
       if (expectFnCall.args.length && whatToBe !== '') {
@@ -83,7 +79,7 @@ const reportPreferToBe = (
         const matcherCall = expectFnCall.matcher.parent
           .parent as TSESTree.CallExpression;
 
-        yield removeExtraArgumentsFixer(fixer, context, matcherCall, 0);
+        yield removeExtraArgumentsFixer(context, matcherCall, 0);
       }
     },
     node: expectFnCall.matcher,

@@ -100,9 +100,9 @@ export default createRule({
           node: property,
           messageId: 'useMockShorthand',
           data: { replacement },
-          fix: fixer => [
-            replaceAccessorFixer(fixer, property, replacement),
-            replaceArgumentFixer(fixer, context, arg, returnNode),
+          fix: () => [
+            replaceAccessorFixer(property, replacement),
+            replaceArgumentFixer(context, arg, returnNode),
           ],
         });
       },

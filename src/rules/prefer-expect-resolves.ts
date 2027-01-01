@@ -49,12 +49,7 @@ export default createRule({
           node: awaitNode,
           messageId: 'expectResolves',
           *fix(fixer) {
-            yield replaceArgumentFixer(
-              fixer,
-              context,
-              awaitNode,
-              awaitNode.argument,
-            );
+            yield replaceArgumentFixer(context, awaitNode, awaitNode.argument);
             yield fixer.insertTextAfter(parent, '.resolves');
 
             if (node.parent.type !== AST_NODE_TYPES.AwaitExpression) {

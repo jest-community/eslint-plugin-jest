@@ -55,17 +55,17 @@ export default createRule({
         context.report({
           messageId: 'preferMatcher',
           node: matcher,
-          fix(fixer) {
+          fix() {
             // the parsed node could be a call chained off the matcher, e.g. `.then()`
             const matcherCall = matcher.parent
               .parent as TSESTree.CallExpression;
 
             return [
               // remove all the arguments to the matcher
-              removeExtraArgumentsFixer(fixer, context, matcherCall, 0),
+              removeExtraArgumentsFixer(context, matcherCall, 0),
               // being called zero times is the opposite of having been called
-              ...updateNotModifierFixer(fixer, context, jestFnCall, !hasNot),
-              replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalled'),
+              ...updateNotModifierFixer(context, jestFnCall, !hasNot),
+              replaceAccessorFixer(matcher, 'toHaveBeenCalled'),
             ];
           },
         });

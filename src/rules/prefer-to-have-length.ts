@@ -79,10 +79,10 @@ export default createRule({
         }
 
         context.report({
-          fix: fixer => [
+          fix: () => [
             // remove the "length" property accessor
-            replaceArgumentFixer(fixer, context, argument, argument.object),
-            replaceAccessorFixer(fixer, matcher, 'toHaveLength'),
+            replaceArgumentFixer(context, argument, argument.object),
+            replaceAccessorFixer(matcher, 'toHaveLength'),
           ],
           messageId: 'useToHaveLength',
           node: matcher,
