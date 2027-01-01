@@ -4,7 +4,6 @@ import {
   type TSESTree,
 } from '@typescript-eslint/utils';
 import {
-  type AccessorNode,
   EqualityMatcher,
   type ParsedExpectFnCall,
   createRule,
@@ -64,7 +63,7 @@ const reportPreferToBe = (
   context: TSESLint.RuleContext<MessageId, unknown[]>,
   whatToBe: ToBeWhat,
   expectFnCall: ParsedExpectFnCall,
-  modifierNode?: AccessorNode,
+  removeNot = false,
 ) => {
   context.report({
     messageId: `useToBe${whatToBe}`,
@@ -73,7 +72,7 @@ const reportPreferToBe = (
         replaceAccessorFixer(fixer, expectFnCall.matcher, `toBe${whatToBe}`),
       ];
 
-      if (modifierNode) {
+      if (removeNot) {
         fixes.push(
           ...updateNotModifierFixer(fixer, context, expectFnCall, false),
         );
@@ -121,19 +120,16 @@ export default createRule({
         }
 
         const matcherName = getAccessorValue(jestFnCall.matcher);
-        const notModifier = jestFnCall.modifiers.find(
+        const hasNot = jestFnCall.modifiers.some(
           nod => getAccessorValue(nod) === 'not',
         );
 
-        if (
-          notModifier &&
-          ['toBeUndefined', 'toBeDefined'].includes(matcherName)
-        ) {
+        if (hasNot && ['toBeUndefined', 'toBeDefined'].includes(matcherName)) {
           reportPreferToBe(
             context,
             matcherName === 'toBeDefined' ? 'Undefined' : 'Defined',
             jestFnCall,
-            notModifier,
+            true,
           );
 
           return;
@@ -153,9 +149,9 @@ export default createRule({
         }
 
         if (isFirstArgumentIdentifier(jestFnCall, 'undefined')) {
-          const name = notModifier ? 'Defined' : 'Undefined';
+          const name = hasNot ? 'Defined' : 'Undefined';
 
-          reportPreferToBe(context, name, jestFnCall, notModifier);
+          reportPreferToBe(context, name, jestFnCall, hasNot);
 
           return;
         }
