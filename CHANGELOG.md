@@ -1,3 +1,12 @@
+## [29.18.18](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.17...v29.18.18) (2027-01-01)
+
+### Bug Fixes
+
+* **prefer-mock-promise-shorthand:** support bracket access when fixing ([#2127](https://github.com/jest-community/eslint-plugin-jest/issues/2127)) ([c62e66a](https://github.com/jest-community/eslint-plugin-jest/commit/c62e66a5ce95f3997ee90e6b02596cdf83d88ffe))
+* **prefer-mock-return-shorthand:** support bracket access when fixing ([#2126](https://github.com/jest-community/eslint-plugin-jest/issues/2126)) ([f81e1d4](https://github.com/jest-community/eslint-plugin-jest/commit/f81e1d46bd44bf6548e9e9b3d9176b4bb7e8f0d9))
+* **prefer-spy-on:** don't fix when the `jest.fn()` call is parenthesised ([#2129](https://github.com/jest-community/eslint-plugin-jest/issues/2129)) ([d3f8ad1](https://github.com/jest-community/eslint-plugin-jest/commit/d3f8ad1481cad055f5f1acacecca9a34c68fd8d9))
+* **prefer-to-have-been-called-times:** support parenthesised `expect` chains ([#2128](https://github.com/jest-community/eslint-plugin-jest/issues/2128)) ([682cb9c](https://github.com/jest-community/eslint-plugin-jest/commit/682cb9ca93ab9daf510f663045615418c66dacec))
+
 ## [29.18.17](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.16...v29.18.17) (2027-01-01)
 
 ### Bug Fixes
