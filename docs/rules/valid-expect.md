@@ -41,6 +41,15 @@ or when an async assertion was not `await`ed or returned, e.g.:
 expect(Promise.resolve('Hi!')).resolves.toBe('Hi!');
 ```
 
+An async assertion can be stored in a variable, as long as the variable is
+awaited or returned later:
+
+```js
+const assertion = expect(promise).rejects.toThrow();
+await jest.advanceTimersByTimeAsync(1000);
+await assertion;
+```
+
 This rule is enabled by default.
 
 ## Options

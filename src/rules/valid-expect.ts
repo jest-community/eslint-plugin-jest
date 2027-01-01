@@ -247,6 +247,31 @@ export default createRule<[Options], MessageIds>({
     const promiseArrayExceptionExists = (loc: TSESTree.SourceLocation) =>
       arrayExceptions.has(promiseArrayExceptionKey(loc));
 
+    /**
+     * An assertion can also be stored in a variable that is awaited or returned
+     * later, for example to advance fake timers while it is pending.
+     */
+    const isAwaitedOrReturned = (parent: TSESTree.Node): boolean => {
+      if (parent.type === AST_NODE_TYPES.ConditionalExpression) {
+        return isAwaitedOrReturned(parent.parent);
+      }
+
+      if (parent.type !== AST_NODE_TYPES.VariableDeclarator) {
+        return isAcceptableReturnNode(parent, !alwaysAwait);
+      }
+
+      return context.sourceCode
+        .getDeclaredVariables(parent)
+        .some(({ references }) =>
+          references.some(({ identifier }) => {
+            const target = getParentIfThenified(identifier);
+            const promise = findPromiseCallExpressionNode(target) || target;
+
+            return isAcceptableReturnNode(promise.parent!, !alwaysAwait);
+          }),
+        );
+    };
+
     const findTopMostMemberExpression = (
       node: TSESTree.MemberExpression,
     ): TSESTree.MemberExpression => {
@@ -385,7 +410,7 @@ export default createRule<[Options], MessageIds>({
         if (
           finalNode.parent &&
           // If node is not awaited or returned
-          !isAcceptableReturnNode(finalNode.parent, !alwaysAwait) &&
+          !isAwaitedOrReturned(finalNode.parent) &&
           // if we didn't warn user already
           !promiseArrayExceptionExists(finalNode.loc)
         ) {
