@@ -32,11 +32,16 @@ export default createRule({
     let inTestCase = false;
     let inPromiseCatch = false;
 
+    // function declarations can be nested, including within test cases
+    const inTestCaseBeforeFunction: boolean[] = [];
+
     const increaseConditionalDepth = () => inTestCase && conditionalDepth++;
     const decreaseConditionalDepth = () => inTestCase && conditionalDepth--;
 
     return {
       FunctionDeclaration(node) {
+        inTestCaseBeforeFunction.push(inTestCase);
+
         const declaredVariables = context.sourceCode.getDeclaredVariables(node);
         const testCallExpressions = getTestCallExpressionsFromDeclaredVariables(
           declaredVariables,
@@ -46,6 +51,9 @@ export default createRule({
         if (testCallExpressions.length > 0) {
           inTestCase = true;
         }
+      },
+      'FunctionDeclaration:exit'() {
+        inTestCase = inTestCaseBeforeFunction.pop()!;
       },
       CallExpression(node: TSESTree.CallExpression) {
         const { type: jestFnCallType } = parseJestFnCall(node, context) ?? {};
