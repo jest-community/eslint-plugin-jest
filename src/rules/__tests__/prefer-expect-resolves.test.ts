@@ -108,6 +108,32 @@ ruleTester.run('prefer-expect-resolves', rule, {
     {
       code: dedent`
         it('passes', async () => {
+          (expect(await a)).toBe(1);
+        });
+      `,
+      output: dedent`
+        it('passes', async () => {
+          await (expect(a).resolves).toBe(1);
+        });
+      `,
+      errors: [{ endColumn: 18, column: 11, messageId: 'expectResolves' }],
+    },
+    {
+      code: dedent`
+        it('passes', async () => {
+          (expect(await a).not.toBe)(1);
+        });
+      `,
+      output: dedent`
+        it('passes', async () => {
+          await (expect(a).resolves.not.toBe)(1);
+        });
+      `,
+      errors: [{ endColumn: 18, column: 11, messageId: 'expectResolves' }],
+    },
+    {
+      code: dedent`
+        it('passes', async () => {
           expect(await (cond ? p1 : p2)).toBe(1);
         });
       `,
