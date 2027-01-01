@@ -31,6 +31,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Danger
-        uses: docker://ghcr.io/danger/danger-js@sha256:edd867cc302099e72f3e7c33b89aeb579d55d10cbaa4fd93013c10b3c1feb1a3 # 13.0.10
+        uses: docker://ghcr.io/danger/danger-js@sha256:935c13805a12e51f06de637e92f8a8bb47cb05b4b87b549ea0e4a7f5616a800d # 13.0.10
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
