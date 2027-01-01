@@ -82,16 +82,13 @@ export default createRule({
           context.report({
             node: awaitNode,
             messageId: 'noAsyncWrapperForExpectedPromise',
-            fix(fixer) {
-              return [
-                replaceArgumentFixer(
-                  fixer,
-                  context,
-                  awaitNode,
-                  innerAsyncFuncCall,
-                ),
-              ];
-            },
+            fix: fixer =>
+              replaceArgumentFixer(
+                fixer,
+                context,
+                awaitNode,
+                innerAsyncFuncCall,
+              ),
           });
         }
       },

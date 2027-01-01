@@ -12,12 +12,11 @@ const buildFixer =
     jestFnCall: ParsedJestFnCall,
     preferredTestKeyword: TestCaseName.test | TestCaseName.it,
   ) =>
-  (fixer: TSESLint.RuleFixer) => [
+  (fixer: TSESLint.RuleFixer) =>
     fixer.replaceText(
       jestFnCall.head.node,
       getPreferredNodeName(jestFnCall.name, preferredTestKeyword),
-    ),
-  ];
+    );
 
 export default createRule<
   [

@@ -39,13 +39,12 @@ export default createRule({
             suggest: [
               {
                 messageId: 'suggestReplaceWithStrictEqual',
-                fix: fixer => [
+                fix: fixer =>
                   replaceAccessorFixer(
                     fixer,
                     matcher,
                     EqualityMatcher.toStrictEqual,
                   ),
-                ],
               },
             ],
           });

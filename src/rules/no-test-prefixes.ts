@@ -39,9 +39,7 @@ export default createRule({
           messageId: 'usePreferredName',
           node: node.callee,
           data: { preferredNodeName },
-          fix(fixer) {
-            return [fixer.replaceText(jestFnCall.head.node, replacement)];
-          },
+          fix: fixer => fixer.replaceText(jestFnCall.head.node, replacement),
         });
       },
     };
