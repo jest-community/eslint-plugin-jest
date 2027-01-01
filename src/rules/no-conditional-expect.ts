@@ -92,14 +92,16 @@ const isInPromiseCatch = (
 ): boolean => {
   let child = node;
   let { parent } = node;
+  let isPassedToDone = false;
 
   while (parent) {
-    if (
-      parent.type === AST_NODE_TYPES.CallExpression &&
-      isCatchCall(parent) &&
-      (parent.callee !== child || !isCatchingWithDone(parent, context))
-    ) {
-      return true;
+    if (parent.type === AST_NODE_TYPES.CallExpression && isCatchCall(parent)) {
+      // only the first `catch` after the node gets its error
+      isPassedToDone ||= isCatchingWithDone(parent, context);
+
+      if (parent.callee !== child || !isPassedToDone) {
+        return true;
+      }
     }
 
     child = parent;

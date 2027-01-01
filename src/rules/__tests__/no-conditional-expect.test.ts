@@ -658,6 +658,25 @@ ruleTester.run('promises', rule, {
           .catch(done);
       });
     `,
+    dedent`
+      it('works', done => {
+        doSomething()
+          .then(result => expect(result).toBe(1))
+          .catch(done)
+          .catch(error => console.log(error));
+      });
+    `,
+    dedent`
+      it('works', done => {
+        doSomething()
+          .then(() => {
+            return doSomethingElse()
+              .then(result => expect(result).toBe(1))
+              .catch(done);
+          })
+          .catch(error => console.log(error));
+      });
+    `,
   ],
   invalid: [
     {
@@ -789,6 +808,20 @@ ruleTester.run('promises', rule, {
         });
       `,
       errors: [{ messageId: 'conditionalExpect', line: 3 }],
+    },
+    {
+      code: dedent`
+        it('works', done => {
+          doSomething()
+            .catch(() => {
+              return doSomethingElse()
+                .then(result => expect(result).toBe(1))
+                .catch(done);
+            })
+            .catch(done);
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 5 }],
     },
     {
       code: dedent`
