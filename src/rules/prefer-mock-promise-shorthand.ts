@@ -7,6 +7,7 @@ import {
   getNodeName,
   isFunction,
   isSupportedAccessor,
+  replaceAccessorFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -79,7 +80,7 @@ export default createRule({
           }
 
           return [
-            fixer.replaceText(property, replacement),
+            replaceAccessorFixer(fixer, property, replacement),
             fixer.replaceText(
               outerArgNode,
               // the value argument for both Promise methods is optional,
