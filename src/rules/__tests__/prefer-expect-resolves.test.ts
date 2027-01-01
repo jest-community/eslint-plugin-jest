@@ -36,6 +36,21 @@ ruleTester.run('prefer-expect-resolves', rule, {
         );
       });
     `,
+    dedent`
+      it('passes', async () => {
+        await expect(await getFn()).rejects.toThrow();
+      });
+    `,
+    dedent`
+      it('passes', async () => {
+        await expect(await getFn()).rejects.not.toThrow();
+      });
+    `,
+    dedent`
+      it('passes', async () => {
+        await expect(await getFn()).resolves.toBe(1);
+      });
+    `,
   ],
   invalid: [
     {
@@ -156,6 +171,32 @@ ruleTester.run('prefer-expect-resolves', rule, {
       `,
       parser: require.resolve('@typescript-eslint/parser'),
       errors: [{ endColumn: 38, column: 10, messageId: 'expectResolves' }],
+    },
+    {
+      code: dedent`
+        it('passes', async () => {
+          await expect(await a).toBe(1);
+        });
+      `,
+      output: dedent`
+        it('passes', async () => {
+          await expect(a).resolves.toBe(1);
+        });
+      `,
+      errors: [{ endColumn: 23, column: 16, messageId: 'expectResolves' }],
+    },
+    {
+      code: dedent`
+        it('passes', async () => {
+          expect(await a).not.toBe(1);
+        });
+      `,
+      output: dedent`
+        it('passes', async () => {
+          await expect(a).resolves.not.toBe(1);
+        });
+      `,
+      errors: [{ endColumn: 17, column: 10, messageId: 'expectResolves' }],
     },
   ],
 });

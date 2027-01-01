@@ -1,5 +1,10 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { createRule, parseJestFnCall } from './utils';
+import {
+  ModifierName,
+  createRule,
+  getAccessorValue,
+  parseJestFnCall,
+} from './utils';
 
 export default createRule({
   name: __filename,
@@ -32,15 +37,20 @@ export default createRule({
 
       const [awaitNode] = parent.arguments;
 
-      if (awaitNode?.type === AST_NODE_TYPES.AwaitExpression) {
+      // `resolves` cannot be combined with an existing `resolves` or `rejects`
+      if (
+        awaitNode?.type === AST_NODE_TYPES.AwaitExpression &&
+        jestFnCall.modifiers.every(
+          modifier => getAccessorValue(modifier) === ModifierName.not,
+        )
+      ) {
         context.report({
           node: awaitNode,
           messageId: 'expectResolves',
           fix(fixer) {
             const argumentText = context.sourceCode.getText(awaitNode.argument);
 
-            return [
-              fixer.insertTextBefore(parent, 'await '),
+            const fixes = [
               fixer.replaceText(
                 awaitNode,
                 awaitNode.argument.type === AST_NODE_TYPES.SequenceExpression
@@ -49,6 +59,12 @@ export default createRule({
               ),
               fixer.insertTextAfter(parent, '.resolves'),
             ];
+
+            if (node.parent.type !== AST_NODE_TYPES.AwaitExpression) {
+              fixes.push(fixer.insertTextBefore(parent, 'await '));
+            }
+
+            return fixes;
           },
         });
       }
