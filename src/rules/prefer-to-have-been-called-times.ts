@@ -1,5 +1,10 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-import { createRule, isSupportedAccessor, parseJestFnCall } from './utils';
+import {
+  createRule,
+  isSupportedAccessor,
+  parseJestFnCall,
+  replaceAccessorFixer,
+} from './utils';
 
 export default createRule({
   name: __filename,
@@ -67,10 +72,7 @@ export default createRule({
                 argument.range[1],
               ]),
               // replace the current matcher with "toHaveBeenCalledTimes"
-              fixer.replaceTextRange(
-                [matcher.parent.object.range[1], matcher.parent.range[1]],
-                '.toHaveBeenCalledTimes',
-              ),
+              replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalledTimes'),
             ];
           },
         });

@@ -59,6 +59,28 @@ ruleTester.run('prefer-to-have-been-called-times', rule, {
       ],
     },
     {
+      code: "expect(method.mock.calls)['toHaveLength'](0);",
+      output: "expect(method)['toHaveBeenCalledTimes'](0);",
+      errors: [
+        {
+          messageId: 'preferMatcher',
+          column: 27,
+          line: 1,
+        },
+      ],
+    },
+    {
+      code: '(expect(method.mock.calls)).toHaveLength(0);',
+      output: '(expect(method)).toHaveBeenCalledTimes(0);',
+      errors: [
+        {
+          messageId: 'preferMatcher',
+          column: 29,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'expect(my.method.mock.calls).not.toHaveLength(0);',
       output: 'expect(my.method).not.toHaveBeenCalledTimes(0);',
       errors: [
