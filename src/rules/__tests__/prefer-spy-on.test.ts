@@ -19,18 +19,6 @@ ruleTester.run('prefer-spy-on', rule, {
     'const mockObj = { mock: jest.fn() }',
     'mockObj = { mock: jest.fn() }',
     'window[`${name}`] = jest[`fn${expression}`]()',
-    {
-      code: 'window.matchMedia ??= jest.fn()',
-      parserOptions: { ecmaVersion: 2021 },
-    },
-    {
-      code: 'window.matchMedia ||= jest.fn().mockReturnValue({})',
-      parserOptions: { ecmaVersion: 2021 },
-    },
-    {
-      code: 'window.matchMedia &&= jest.fn()',
-      parserOptions: { ecmaVersion: 2021 },
-    },
   ],
   invalid: [
     {
@@ -182,6 +170,24 @@ ruleTester.run('prefer-spy-on', rule, {
           endColumn: 65,
         },
       ],
+    },
+    {
+      code: 'window.matchMedia ??= jest.fn()',
+      output: null,
+      parserOptions: { ecmaVersion: 2021 },
+      errors: [{ messageId: 'noConditionalMock', column: 1, line: 1 }],
+    },
+    {
+      code: 'window.matchMedia ||= jest.fn().mockReturnValue({})',
+      output: null,
+      parserOptions: { ecmaVersion: 2021 },
+      errors: [{ messageId: 'noConditionalMock', column: 1, line: 1 }],
+    },
+    {
+      code: 'window.matchMedia &&= jest.fn()',
+      output: null,
+      parserOptions: { ecmaVersion: 2021 },
+      errors: [{ messageId: 'noConditionalMock', column: 1, line: 1 }],
     },
     {
       code: '(window as any).fetch = jest.fn()',

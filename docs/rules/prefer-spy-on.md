@@ -36,14 +36,17 @@ The following patterns are considered warnings:
 ```js
 Date.now = jest.fn();
 Date.now = jest.fn(() => 10);
+window.matchMedia ??= jest.fn();
 ```
+
+Logical assignments like the last one are not fixed automatically, because
+`jest.spyOn()` throws an error if the property does not exist. Ensure that the
+property always exists, for example as part of the environment setup, then use
+`jest.spyOn()`.
 
 These patterns would not be considered warnings:
 
 ```js
 jest.spyOn(Date, 'now');
 jest.spyOn(Date, 'now').mockImplementation(() => 10);
-
-// `jest.spyOn()` throws an error if the property does not exist
-window.matchMedia ??= jest.fn();
 ```

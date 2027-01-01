@@ -72,6 +72,8 @@ export default createRule({
     },
     messages: {
       useJestSpyOn: 'Use jest.spyOn() instead',
+      noConditionalMock:
+        'Ensure this property always exists, then use jest.spyOn() instead',
     },
     fixable: 'code',
     schema: [],
@@ -83,12 +85,6 @@ export default createRule({
       AssignmentExpression(node) {
         const { left, operator, right } = node;
 
-        // operators like `??=` are used for properties that might not exist,
-        // for which `jest.spyOn()` throws an error
-        if (operator !== '=') {
-          return;
-        }
-
         if (left.type !== AST_NODE_TYPES.MemberExpression) {
           return;
         }
@@ -96,6 +92,14 @@ export default createRule({
         const jestFnCall = getJestFnCall(right);
 
         if (!jestFnCall) {
+          return;
+        }
+
+        // operators like `??=` are used for properties that might not exist,
+        // for which `jest.spyOn()` throws an error
+        if (operator !== '=') {
+          context.report({ node, messageId: 'noConditionalMock' });
+
           return;
         }
 
