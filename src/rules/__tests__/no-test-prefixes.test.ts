@@ -32,6 +32,18 @@ ruleTester.run('no-test-prefixes', rule, {
   ],
   invalid: [
     {
+      code: '(xit)["each"]([])("foo", function () {})',
+      output: '(it.skip)["each"]([])("foo", function () {})',
+      errors: [
+        {
+          messageId: 'usePreferredName',
+          data: { preferredNodeName: 'it.skip.each' },
+          column: 1,
+          line: 1,
+        },
+      ],
+    },
+    {
       code: 'fdescribe("foo", function () {})',
       output: 'describe.only("foo", function () {})',
       errors: [

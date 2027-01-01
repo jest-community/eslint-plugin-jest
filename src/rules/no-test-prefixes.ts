@@ -1,4 +1,3 @@
-import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import { createRule, getAccessorValue, parseJestFnCall } from './utils';
 
 export default createRule({
@@ -28,25 +27,20 @@ export default createRule({
           return;
         }
 
+        const modifier = jestFnCall.name[0] === 'f' ? 'only' : 'skip';
+        const replacement = `${jestFnCall.name.slice(1)}.${modifier}`;
+
         const preferredNodeName = [
-          jestFnCall.name.slice(1),
-          jestFnCall.name[0] === 'f' ? 'only' : 'skip',
+          replacement,
           ...jestFnCall.members.map(s => getAccessorValue(s)),
         ].join('.');
-
-        const funcNode =
-          node.callee.type === AST_NODE_TYPES.TaggedTemplateExpression
-            ? node.callee.tag
-            : node.callee.type === AST_NODE_TYPES.CallExpression
-              ? node.callee.callee
-              : node.callee;
 
         context.report({
           messageId: 'usePreferredName',
           node: node.callee,
           data: { preferredNodeName },
           fix(fixer) {
-            return [fixer.replaceText(funcNode, preferredNodeName)];
+            return [fixer.replaceText(jestFnCall.head.node, replacement)];
           },
         });
       },
