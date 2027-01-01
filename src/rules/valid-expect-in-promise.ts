@@ -465,7 +465,7 @@ export default createRule({
           chains[0] = true;
         }
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         // there are too many ways that the "done" argument could be used to
         // make promises containing expects safe in a test for us to be able to
         // accurately check, so we just bail out completely if it's present

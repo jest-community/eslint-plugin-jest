@@ -263,7 +263,7 @@ export default createRule<[RuleOptions], MessageIds>({
           }
         }
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         const jestFnCall = parseJestFnCall(node, context);
 
         if (jestFnCall?.type === 'describe') {
