@@ -46,6 +46,11 @@ ruleTester.run('prefer-jest-mocked', rule, {
       ],
     },
     {
+      code: '((a, b) as jest.Mock).mockReturnValue(1);',
+      output: '(jest.mocked((a, b))).mockReturnValue(1);',
+      errors: [{ messageId: 'useJestMocked', column: 2, line: 1 }],
+    },
+    {
       code: `(foo as jest.Mock).mockReturnValue(1);`,
       output: `(jest.mocked(foo)).mockReturnValue(1);`,
       options: [],
