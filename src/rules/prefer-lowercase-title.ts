@@ -191,7 +191,7 @@ export default createRule<
           },
         });
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         if (isTypeOfJestFnCall(node, context, ['describe'])) {
           numberOfDescribeBlocks--;
         }

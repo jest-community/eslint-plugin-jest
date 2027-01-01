@@ -132,7 +132,7 @@ export default createRule<
           callStackDepths.set(node, depth);
         }
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         const depth = callStackDepths.get(node);
 
         if (depth !== undefined) {
@@ -147,7 +147,7 @@ export default createRule<
           callStack.push(blockType);
         }
       },
-      'BlockStatement:exit'(statement: TSESTree.BlockStatement) {
+      'BlockStatement:exit'(statement) {
         if (
           callStack[callStack.length - 1] === getBlockType(statement, context)
         ) {
@@ -160,7 +160,7 @@ export default createRule<
           callStack.push('arrow');
         }
       },
-      'ArrowFunctionExpression:exit'(node: TSESTree.ArrowFunctionExpression) {
+      'ArrowFunctionExpression:exit'(node) {
         // only arrow functions that were pushed on entry should be popped
         if (node.parent.type !== AST_NODE_TYPES.CallExpression) {
           callStack.pop();
