@@ -17,9 +17,13 @@ const isJestGlobalsRequire = (node: TSESTree.Expression | null): boolean =>
 /**
  * Finds the last name in the first existing import (or destructured `require`)
  * of `@jest/globals` that further names can be added to.
+ *
+ * Unlike imports, a `require` is not hoisted so it can only be added to if it
+ * comes before the `firstUsage` of the names being added.
  */
 const findLastImportedName = (
   program: TSESTree.Program,
+  firstUsage: TSESTree.Node,
 ): TSESTree.ImportSpecifier | TSESTree.Property | null => {
   for (const node of program.body) {
     if (
@@ -34,7 +38,10 @@ const findLastImportedName = (
       }
     }
 
-    if (node.type === AST_NODE_TYPES.VariableDeclaration) {
+    if (
+      node.type === AST_NODE_TYPES.VariableDeclaration &&
+      node.range[1] <= firstUsage.range[0]
+    ) {
       for (const { id, init } of node.declarations) {
         if (
           id.type !== AST_NODE_TYPES.ObjectPattern ||
@@ -131,7 +138,7 @@ export default createRule({
           fix(fixer) {
             const { ast } = context.sourceCode;
             const names = Array.from(functionsToImport).join(', ');
-            const lastImportedName = findLastImportedName(ast);
+            const lastImportedName = findLastImportedName(ast, reportingNode);
 
             if (lastImportedName) {
               return fixer.insertTextAfter(lastImportedName, `, ${names}`);

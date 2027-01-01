@@ -1026,5 +1026,90 @@ new RuleTester({
         },
       ],
     },
+    {
+      code: dedent`
+        jest.mock('./a');
+        const { expect } = require('@jest/globals');
+        expect(1).toBe(1);
+      `,
+      output: dedent`
+        const { jest } = require('@jest/globals');
+        jest.mock('./a');
+        const { expect } = require('@jest/globals');
+        expect(1).toBe(1);
+      `,
+      parserOptions: { sourceType: 'script' },
+      errors: [
+        {
+          endColumn: 5,
+          column: 1,
+          line: 1,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        jest.mock('./a');
+        const { expect } = require('@jest/globals');
+        expect(1).toBe(1);
+      `,
+      output: dedent`
+        import { jest } from '@jest/globals';
+        jest.mock('./a');
+        const { expect } = require('@jest/globals');
+        expect(1).toBe(1);
+      `,
+      parserOptions: { sourceType: 'module' },
+      errors: [
+        {
+          endColumn: 5,
+          column: 1,
+          line: 1,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        const { expect, extra = jest.fn() } = require('@jest/globals');
+        expect(extra).toBeDefined();
+      `,
+      output: dedent`
+        const { jest } = require('@jest/globals');
+        const { expect, extra = jest.fn() } = require('@jest/globals');
+        expect(extra).toBeDefined();
+      `,
+      parserOptions: { sourceType: 'script' },
+      errors: [
+        {
+          endColumn: 29,
+          column: 25,
+          line: 1,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
+    {
+      code: dedent`
+        jest.mock('./a');
+        import { expect } from '@jest/globals';
+        expect(1).toBe(1);
+      `,
+      output: dedent`
+        jest.mock('./a');
+        import { expect, jest } from '@jest/globals';
+        expect(1).toBe(1);
+      `,
+      parserOptions: { sourceType: 'module' },
+      errors: [
+        {
+          endColumn: 5,
+          column: 1,
+          line: 1,
+          messageId: 'preferImportingJestGlobal',
+        },
+      ],
+    },
   ],
 });
