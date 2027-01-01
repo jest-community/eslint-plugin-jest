@@ -57,6 +57,13 @@ const generateInvalidCases = (
       settings,
       errors,
     },
+    {
+      code: `${deprecatedName}[\`${deprecatedFunc}\`]()`,
+      output: `${replacementName}['${replacementFunc}']()`,
+      parserOptions: { ecmaVersion: 2015 },
+      settings,
+      errors,
+    },
   ];
 };
 

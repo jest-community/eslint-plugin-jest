@@ -4,6 +4,8 @@ import {
   createRule,
   detectJestVersion,
   getNodeName,
+  isSupportedAccessor,
+  replaceAccessorFixer,
 } from './utils';
 
 interface ContextSettings {
@@ -66,7 +68,10 @@ export default createRule({
 
     return {
       CallExpression(node: TSESTree.CallExpression) {
-        if (node.callee.type !== AST_NODE_TYPES.MemberExpression) {
+        if (
+          node.callee.type !== AST_NODE_TYPES.MemberExpression ||
+          !isSupportedAccessor(node.callee.property)
+        ) {
           return;
         }
 
@@ -77,7 +82,7 @@ export default createRule({
         }
 
         const replacement = deprecations[deprecation];
-        const { callee } = node;
+        const { object, property } = node.callee;
 
         context.report({
           messageId: 'deprecatedFunction',
@@ -87,15 +92,11 @@ export default createRule({
           },
           node,
           fix(fixer) {
-            let [name, func] = replacement.split('.');
-
-            if (callee.property.type === AST_NODE_TYPES.Literal) {
-              func = `'${func}'`;
-            }
+            const [name, func] = replacement.split('.');
 
             return [
-              fixer.replaceText(callee.object, name),
-              fixer.replaceText(callee.property, func),
+              fixer.replaceText(object, name),
+              replaceAccessorFixer(fixer, property, func),
             ];
           },
         });
