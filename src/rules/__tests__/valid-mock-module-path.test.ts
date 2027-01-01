@@ -475,6 +475,10 @@ describe('workspace package resolution', () => {
   beforeAll(() => {
     mkdirSync(packageDir, { recursive: true });
     writeFileSync(path.join(packageDir, 'index.js'), '');
+    writeFileSync(
+      path.join(workspace, 'package.json'),
+      JSON.stringify({ imports: { '#fixture': packageName } }),
+    );
   });
 
   afterAll(() => {
@@ -503,7 +507,13 @@ describe('workspace package resolution', () => {
   });
 
   ruleTester.run('valid-mock-module-path', rule, {
-    valid: [{ filename: path.join(workspace, 'example.test.js'), code }],
+    valid: [
+      { filename: path.join(workspace, 'example.test.js'), code },
+      {
+        filename: path.join(workspace, 'example.test.js'),
+        code: 'jest.mock("#fixture")',
+      },
+    ],
     invalid: [
       {
         filename: __filename,
