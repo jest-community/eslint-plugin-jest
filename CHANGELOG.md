@@ -1,3 +1,14 @@
+## [29.19.1](https://github.com/jest-community/eslint-plugin-jest/compare/v29.19.0...v29.19.1) (2027-01-01)
+
+### Bug Fixes
+
+* **no-standalone-expect:** don't report `expect` in more kinds of helper methods ([#2145](https://github.com/jest-community/eslint-plugin-jest/issues/2145)) ([2eac251](https://github.com/jest-community/eslint-plugin-jest/commit/2eac251c4d886e5cf8006861757af20bb4d57711))
+* **prefer-lowercase-title:** track top-level `describe`s whose title isn't a string ([#2117](https://github.com/jest-community/eslint-plugin-jest/issues/2117)) ([b52f1fa](https://github.com/jest-community/eslint-plugin-jest/commit/b52f1fa67ae4e15de2fb9555cb041d2bd133c494))
+* **prefer-spy-on:** don't autofix logical assignments ([#2113](https://github.com/jest-community/eslint-plugin-jest/issues/2113)) ([1cea600](https://github.com/jest-community/eslint-plugin-jest/commit/1cea600216a8415d49d77883914c5e1c561badc9))
+* **valid-expect:** don't crash on nested async assertions with `alwaysAwait` ([#2131](https://github.com/jest-community/eslint-plugin-jest/issues/2131)) ([954706c](https://github.com/jest-community/eslint-plugin-jest/commit/954706ce7381813b600be32870304889cc5d9ba1))
+* **valid-mock-module-path:** resolve packages from the linted file ([#2121](https://github.com/jest-community/eslint-plugin-jest/issues/2121)) ([adbca4a](https://github.com/jest-community/eslint-plugin-jest/commit/adbca4ac10ee7a098805b430140ecc900a91ee0a))
+* **valid-mock-module-path:** support subpath imports ([#2150](https://github.com/jest-community/eslint-plugin-jest/issues/2150)) ([9876a2a](https://github.com/jest-community/eslint-plugin-jest/commit/9876a2a0047de3772233156b0f9f2a777315ec28))
+
 # [29.19.0](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.21...v29.19.0) (2027-01-01)
 
 ### Features
