@@ -305,14 +305,13 @@ export default createRule<[Options], MessageIds>({
           context.report({
             messageId: 'accidentalSpace',
             node: argument,
-            fix: fixer => [
+            fix: fixer =>
               fixer.replaceText(
                 argument,
                 quoteStringValue(argument)
                   .replace(/^([`'"]) +?/u, '$1')
                   .replace(/ +?([`'"])$/u, '$1'),
               ),
-            ],
           });
         }
 
@@ -323,12 +322,11 @@ export default createRule<[Options], MessageIds>({
           context.report({
             messageId: 'duplicatePrefix',
             node: argument,
-            fix: fixer => [
+            fix: fixer =>
               fixer.replaceText(
                 argument,
                 quoteStringValue(argument).replace(/^([`'"]).+? /u, '$1'),
               ),
-            ],
           });
         }
 

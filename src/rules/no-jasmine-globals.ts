@@ -83,7 +83,7 @@ export default createRule({
             functionName === 'stringMatching'
           ) {
             context.report({
-              fix: fixer => [fixer.replaceText(callee.object, 'expect')],
+              fix: fixer => fixer.replaceText(callee.object, 'expect'),
               node,
               messageId: 'illegalMethod',
               data: {
@@ -139,12 +139,11 @@ export default createRule({
             // we can only autofix assignments to jasmine.DEFAULT_TIMEOUT_INTERVAL
             right.type === AST_NODE_TYPES.Literal &&
             isSupportedAccessor(node.property, 'DEFAULT_TIMEOUT_INTERVAL')
-              ? fixer => [
+              ? fixer =>
                   fixer.replaceText(
                     node.parent,
                     `jest.setTimeout(${right.value})`,
-                  ),
-                ]
+                  )
               : null,
           node,
           messageId: 'illegalJasmine',

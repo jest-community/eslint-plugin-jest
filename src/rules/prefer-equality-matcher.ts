@@ -1,4 +1,4 @@
-import { AST_NODE_TYPES, type TSESLint } from '@typescript-eslint/utils';
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import {
   EqualityMatcher,
   createRule,
@@ -69,36 +69,24 @@ export default createRule({
           (comparison.operator === '!==' ? !matcherValue : matcherValue) ===
           hasNot;
 
-        const buildFixer =
-          (equalityMatcher: string): TSESLint.ReportFixFunction =>
-          fixer => {
-            return [
-              // replace the comparison argument with the left-hand side of the comparison
-              replaceArgumentFixer(fixer, context, comparison, comparison.left),
-              ...updateNotModifierFixer(
-                fixer,
-                context,
-                jestFnCall,
-                addNotModifier,
-              ),
-              replaceAccessorFixer(fixer, matcher, equalityMatcher),
-              // replace the matcher argument with the right-hand side of the comparison
-              replaceArgumentFixer(
-                fixer,
-                context,
-                jestFnCall.args[0],
-                comparison.right,
-              ),
-            ];
-          };
-
         context.report({
           messageId: 'useEqualityMatcher',
           suggest: ['toBe', 'toEqual', 'toStrictEqual'].map(
             equalityMatcher => ({
               messageId: 'suggestEqualityMatcher',
               data: { equalityMatcher },
-              fix: buildFixer(equalityMatcher),
+              fix: () => [
+                // replace the comparison argument with the left-hand side of the comparison
+                replaceArgumentFixer(context, comparison, comparison.left),
+                ...updateNotModifierFixer(context, jestFnCall, addNotModifier),
+                replaceAccessorFixer(matcher, equalityMatcher),
+                // replace the matcher argument with the right-hand side of the comparison
+                replaceArgumentFixer(
+                  context,
+                  jestFnCall.args[0],
+                  comparison.right,
+                ),
+              ],
             }),
           ),
           node: matcher,

@@ -79,13 +79,12 @@ export default createRule({
           }
 
           return [
-            replaceAccessorFixer(fixer, property, replacement),
+            replaceAccessorFixer(property, replacement),
             // the value argument for both Promise methods is optional,
             // whereas for Jest they're required so use an explicit undefined
             // if no argument is being passed to the call we're replacing
             innerArgNode.arguments.length === 1
               ? replaceArgumentFixer(
-                  fixer,
                   context,
                   outerArgNode,
                   innerArgNode.arguments[0],

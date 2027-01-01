@@ -67,14 +67,12 @@ export default createRule({
         context.report({
           messageId: 'preferMatcher',
           node: matcher,
-          fix(fixer) {
-            return [
-              // remove the "mock.calls" accessor chain
-              replaceArgumentFixer(fixer, context, argument, object.object),
-              // replace the current matcher with "toHaveBeenCalledTimes"
-              replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalledTimes'),
-            ];
-          },
+          fix: () => [
+            // remove the "mock.calls" accessor chain
+            replaceArgumentFixer(context, argument, object.object),
+            // replace the current matcher with "toHaveBeenCalledTimes"
+            replaceAccessorFixer(matcher, 'toHaveBeenCalledTimes'),
+          ],
         });
       },
     };

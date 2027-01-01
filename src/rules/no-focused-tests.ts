@@ -71,7 +71,7 @@ export default createRule({
           suggest: [
             {
               messageId: 'suggestRemoveFocus',
-              fix: fixer => removeAccessorFixer(fixer, context, onlyNode),
+              fix: () => removeAccessorFixer(context, onlyNode),
             },
           ],
         });

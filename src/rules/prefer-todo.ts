@@ -30,7 +30,7 @@ function createTodoFixer(
   fixer: TSESLint.RuleFixer,
 ) {
   if (jestFnCall.members.length) {
-    return replaceAccessorFixer(fixer, jestFnCall.members[0], 'todo');
+    return replaceAccessorFixer(jestFnCall.members[0], 'todo');
   }
 
   return fixer.replaceText(
@@ -90,7 +90,7 @@ export default createRule({
             fix: fixer => [
               // remove everything after the title, including a timeout,
               // since `test.todo` throws if it gets more than a title
-              removeExtraArgumentsFixer(fixer, context, node, 1),
+              removeExtraArgumentsFixer(context, node, 1),
               createTodoFixer(jestFnCall, fixer),
             ],
           });

@@ -114,13 +114,11 @@ export default createRule({
                 ? `'${left.property.name}'`
                 : getArgumentText(context, left.property);
 
-            return [
-              // the start of the assignment includes any parentheses around the left side
-              fixer.replaceTextRange(
-                [node.range[0], jestFnCall.range[1]],
-                `jest.spyOn(${object}, ${property})${getAutoFixMockImplementation(jestFnCall, context)}`,
-              ),
-            ];
+            // the start of the assignment includes any parentheses around the left side
+            return fixer.replaceTextRange(
+              [node.range[0], jestFnCall.range[1]],
+              `jest.spyOn(${object}, ${property})${getAutoFixMockImplementation(jestFnCall, context)}`,
+            );
           },
         });
       },

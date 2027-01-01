@@ -96,7 +96,7 @@ export default createRule({
 
             return [
               fixer.replaceText(object, name),
-              replaceAccessorFixer(fixer, property, func),
+              replaceAccessorFixer(property, func),
             ];
           },
         });

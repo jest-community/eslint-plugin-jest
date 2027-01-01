@@ -58,9 +58,7 @@ export default createRule({
       context.report({
         node,
         messageId: 'useJestMocked',
-        fix(fixer) {
-          return fixer.replaceText(node, `jest.mocked(${fnName})`);
-        },
+        fix: fixer => fixer.replaceText(node, `jest.mocked(${fnName})`),
       });
     }
 
