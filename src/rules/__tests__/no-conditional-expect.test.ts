@@ -21,8 +21,61 @@ ruleTester.run('common tests', rule, {
         expect(!true).toBe(false);
       });
     `,
+    dedent`
+      function myTest() {
+        expect(1).toBe(1);
+      }
+
+      function helper(value) {
+        if (value) {
+          expect(value).toBe(1);
+        }
+      }
+
+      it('foo', myTest);
+    `,
+    dedent`
+      it('foo', myTest);
+
+      function myTest() {
+        expect(1).toBe(1);
+      }
+
+      const helper = value => value && expect(value).toBe(1);
+    `,
   ],
-  invalid: [],
+  invalid: [
+    {
+      code: dedent`
+        it('foo', () => {
+          function getValue() {
+            return 1;
+          }
+
+          if (getValue()) {
+            expect(getValue()).toBe(1);
+          }
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 7 }],
+    },
+    {
+      code: dedent`
+        function myTest() {
+          function getValue() {
+            return 1;
+          }
+
+          if (getValue()) {
+            expect(getValue()).toBe(1);
+          }
+        }
+
+        it('foo', myTest);
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 7 }],
+    },
+  ],
 });
 
 ruleTester.run('logical conditions', rule, {
