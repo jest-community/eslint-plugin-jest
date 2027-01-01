@@ -113,48 +113,25 @@ export default createRule({
               data: { callback: argument.name },
               fix(fixer) {
                 const { body } = callback;
-
                 const { sourceCode } = context;
 
-                const [firstParam] = paramsWithoutThis;
-                const lastParam =
-                  paramsWithoutThis[paramsWithoutThis.length - 1];
+                const tokenBefore = sourceCode.getTokenBefore(argument)!;
+                const tokenAfter = sourceCode.getTokenAfter(
+                  argument,
+                  token => token.value !== ',',
+                )!;
 
-                const tokenBeforeFirstParam =
-                  sourceCode.getTokenBefore(firstParam);
-                let tokenAfterLastParam = sourceCode.getTokenAfter(lastParam);
-
-                if (tokenAfterLastParam?.value === ',') {
-                  tokenAfterLastParam =
-                    sourceCode.getTokenAfter(tokenAfterLastParam);
-                }
-
-                /* istanbul ignore if */
-                if (!tokenBeforeFirstParam || !tokenAfterLastParam) {
-                  throw new Error(
-                    `Unexpected null when attempting to fix ${context.filename} - please file a github issue at https://github.com/jest-community/eslint-plugin-jest`,
-                  );
-                }
-
-                let argumentFix = fixer.replaceText(firstParam, '()');
-
-                if (callback.params.length > 1) {
-                  const commaBeforeCallback =
-                    sourceCode.getTokenBefore(lastParam)!;
-
-                  argumentFix = fixer.removeRange([
-                    commaBeforeCallback.range[0],
-                    tokenAfterLastParam.range[0],
-                  ]);
-                } else if (
-                  tokenBeforeFirstParam.value === '(' &&
-                  tokenAfterLastParam.value === ')'
-                ) {
-                  argumentFix = fixer.removeRange([
-                    tokenBeforeFirstParam.range[1],
-                    tokenAfterLastParam.range[0],
-                  ]);
-                }
+                const argumentFix =
+                  // the parameter might not be wrapped in parentheses
+                  tokenAfter.value === '=>'
+                    ? fixer.replaceText(argument, '()')
+                    : fixer.removeRange([
+                        // keep the opening parenthesis, but not a comma
+                        tokenBefore.value === '('
+                          ? tokenBefore.range[1]
+                          : tokenBefore.range[0],
+                        tokenAfter.range[0],
+                      ]);
 
                 const newCallback = argument.name;
 
