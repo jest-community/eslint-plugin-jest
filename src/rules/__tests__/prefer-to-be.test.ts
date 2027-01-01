@@ -1,3 +1,4 @@
+import dedent from 'dedent';
 import rule from '../prefer-to-be';
 import { FlatCompatRuleTester as RuleTester, espreeParser } from './test-utils';
 
@@ -302,6 +303,26 @@ ruleTester.run('prefer-to-be: undefined vs defined', rule, {
       code: 'expect(undefined).not.toBeDefined();',
       output: 'expect(undefined).toBeUndefined();',
       errors: [{ messageId: 'useToBeUndefined', column: 23, line: 1 }],
+    },
+    {
+      code: '((expect(undefined)).not).toBeDefined();',
+      output: '((expect(undefined))).toBeUndefined();',
+      errors: [{ messageId: 'useToBeUndefined', column: 27, line: 1 }],
+    },
+    {
+      code: dedent`
+        expect(undefined)
+          .resolves
+          .not
+          .toBeDefined();
+      `,
+      output: dedent`
+        expect(undefined)
+          .resolves
+          ${''}
+          .toBeUndefined();
+      `,
+      errors: [{ messageId: 'useToBeUndefined', column: 4, line: 4 }],
     },
     {
       code: 'expect(undefined).resolves.not.toBeDefined();',

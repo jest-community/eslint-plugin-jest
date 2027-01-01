@@ -375,7 +375,7 @@ const parseJestFnCallWithReasonInner = (
   return { ...parsedJestFnCall, type };
 };
 
-type KnownMemberExpressionProperty<Specifics extends string = string> =
+export type KnownMemberExpressionProperty<Specifics extends string = string> =
   AccessorNode<Specifics> & { parent: KnownMemberExpression<Specifics> };
 
 interface ModifiersAndMatcher {

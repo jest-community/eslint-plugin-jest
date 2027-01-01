@@ -3,7 +3,6 @@ import {
   type CallExpressionWithSingleArgument,
   EqualityMatcher,
   type KnownCallExpression,
-  ModifierName,
   createRule,
   getAccessorValue,
   getFirstMatcherArg,
@@ -11,6 +10,9 @@ import {
   isBooleanLiteral,
   isSupportedAccessor,
   parseJestFnCall,
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+  updateNotModifierFixer,
 } from './utils';
 
 type FixableIncludesCallExpression = KnownCallExpression<'includes'> &
@@ -65,7 +67,6 @@ export default createRule({
 
         const {
           arguments: [includesCall],
-          range: [, expectCallEnd],
         } = expect;
 
         const { matcher } = jestFnCall;
@@ -89,29 +90,31 @@ export default createRule({
 
         context.report({
           fix(fixer) {
-            const { sourceCode } = context;
-
             // we need to negate the expectation if the current expected
             // value is itself negated by the "not" modifier
             const addNotModifier = matcherArg.value === hasNot;
 
             return [
               // remove the "includes" call entirely
-              fixer.removeRange([
-                includesCall.callee.property.range[0] - 1,
-                includesCall.range[1],
-              ]),
-              // replace the current matcher with "toContain", adding "not" if needed
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                addNotModifier
-                  ? `.${ModifierName.not}.toContain`
-                  : '.toContain',
+              replaceArgumentFixer(
+                fixer,
+                context,
+                includesCall,
+                includesCall.callee.object,
               ),
+              ...updateNotModifierFixer(
+                fixer,
+                context,
+                jestFnCall,
+                addNotModifier,
+              ),
+              replaceAccessorFixer(fixer, matcher, 'toContain'),
               // replace the matcher argument with the value from the "includes"
-              fixer.replaceText(
+              replaceArgumentFixer(
+                fixer,
+                context,
                 jestFnCall.args[0],
-                sourceCode.getText(includesCall.arguments[0]),
+                includesCall.arguments[0],
               ),
             ];
           },

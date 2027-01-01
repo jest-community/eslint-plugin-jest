@@ -43,7 +43,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)['${equalityMatcher}'](true);`,
-      output: `expect(value).${preferredMatcher}(1);`,
+      output: `expect(value)['${preferredMatcher}'](1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -79,7 +79,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)['${equalityMatcher}'](false);`,
-      output: `expect(value).${preferredMatcherWhenNegated}(1);`,
+      output: `expect(value)['${preferredMatcherWhenNegated}'](1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -163,7 +163,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)["resolves"].not.${equalityMatcher}(false);`,
-      output: `expect(value).resolves.${preferredMatcher}(1);`,
+      output: `expect(value)["resolves"].${preferredMatcher}(1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -175,7 +175,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)["resolves"]["not"].${equalityMatcher}(false);`,
-      output: `expect(value).resolves.${preferredMatcher}(1);`,
+      output: `expect(value)["resolves"].${preferredMatcher}(1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -187,7 +187,7 @@ const generateInvalidCases = (
     },
     {
       code: `expect(value ${operator} 1)["resolves"]["not"]['${equalityMatcher}'](false);`,
-      output: `expect(value).resolves.${preferredMatcher}(1);`,
+      output: `expect(value)["resolves"]['${preferredMatcher}'](1);`,
       errors: [
         {
           messageId: 'useToBeComparison',
@@ -275,5 +275,38 @@ ruleTester.run(`prefer-comparison-matcher`, rule, {
     'expect(a == "string").toBe(true)',
     'expect(a == "string").not.toBe(true)',
   ],
-  invalid: [],
+  invalid: [
+    {
+      code: 'expect((a, b) > (c, d)).toBe(true);',
+      output: 'expect((a, b)).toBeGreaterThan((c, d));',
+      errors: [
+        {
+          messageId: 'useToBeComparison',
+          data: { preferredMatcher: 'toBeGreaterThan' },
+          column: 25,
+          line: 1,
+        },
+      ],
+    },
+  ],
+});
+
+new RuleTester({
+  parser: require.resolve('@typescript-eslint/parser'),
+}).run('prefer-comparison-matcher: typescript', rule, {
+  valid: [],
+  invalid: [
+    {
+      code: 'expect(a > b).toBe(true as boolean);',
+      output: 'expect(a).toBeGreaterThan(b);',
+      errors: [
+        {
+          messageId: 'useToBeComparison',
+          data: { preferredMatcher: 'toBeGreaterThan' },
+          column: 15,
+          line: 1,
+        },
+      ],
+    },
+  ],
 });

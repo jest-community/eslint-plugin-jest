@@ -1,5 +1,5 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
-import { createRule, followTypeAssertionChain } from './utils';
+import { createRule, followTypeAssertionChain, getArgumentText } from './utils';
 
 const mockTypes = ['Mock', 'MockedFunction', 'MockedClass', 'MockedObject'];
 
@@ -50,7 +50,8 @@ export default createRule({
         return;
       }
 
-      const fnName = context.sourceCode.getText(
+      const fnName = getArgumentText(
+        context,
         followTypeAssertionChain(node.expression),
       );
 

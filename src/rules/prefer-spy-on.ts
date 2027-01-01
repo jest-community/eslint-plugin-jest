@@ -3,7 +3,7 @@ import {
   type TSESLint,
   type TSESTree,
 } from '@typescript-eslint/utils';
-import { createRule, getNodeName } from './utils';
+import { createRule, getArgumentText, getNodeName } from './utils';
 
 const findNodeObject = (
   node: TSESTree.CallExpression | TSESTree.MemberExpression,
@@ -57,7 +57,7 @@ const getAutoFixMockImplementation = (
   }
 
   const [arg] = jestFnCall.arguments;
-  const argSource = arg && context.sourceCode.getText(arg);
+  const argSource = arg && getArgumentText(context, arg);
 
   return argSource
     ? `.mockImplementation(${argSource})`
@@ -108,31 +108,17 @@ export default createRule({
               return null;
             }
 
-            const leftPropQuote =
+            const object = getArgumentText(context, left.object);
+            const property =
               left.property.type === AST_NODE_TYPES.Identifier && !left.computed
-                ? "'"
-                : '';
-            const mockImplementation = getAutoFixMockImplementation(
-              jestFnCall,
-              context,
-            );
-
-            // skip over any parentheses around the object, such as with
-            // `(window as any).fetch = jest.fn()`, so that they are kept
-            const tokenAfterObject = context.sourceCode.getTokenAfter(
-              left.object,
-              token => token.value !== ')',
-            )!;
+                ? `'${left.property.name}'`
+                : getArgumentText(context, left.property);
 
             return [
-              fixer.insertTextBefore(left, `jest.spyOn(`),
+              // the start of the assignment includes any parentheses around the left side
               fixer.replaceTextRange(
-                [tokenAfterObject.range[0], left.property.range[0]],
-                `, ${leftPropQuote}`,
-              ),
-              fixer.replaceTextRange(
-                [left.property.range[1], jestFnCall.range[1]],
-                `${leftPropQuote})${mockImplementation}`,
+                [node.range[0], jestFnCall.range[1]],
+                `jest.spyOn(${object}, ${property})${getAutoFixMockImplementation(jestFnCall, context)}`,
               ),
             ];
           },

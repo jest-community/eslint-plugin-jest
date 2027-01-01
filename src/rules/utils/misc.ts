@@ -151,48 +151,6 @@ export const getTestCallExpressionsFromDeclaredVariables = (
   );
 };
 
-/**
- * Replaces an accessor node with the given `text`, surrounding it in quotes if required.
- *
- * This ensures that fixes produce valid code when replacing both dot-based and
- * bracket-based property accessors.
- */
-export const replaceAccessorFixer = (
-  fixer: TSESLint.RuleFixer,
-  node: AccessorNode,
-  text: string,
-) => {
-  return fixer.replaceText(
-    node,
-    node.type === AST_NODE_TYPES.Identifier ? text : `'${text}'`,
-  );
-};
-
-/**
- * Removes "extra" arguments from the given function call, starting with the
- * argument at the `from` index.
- *
- * This ensures that fixes produce valid code when arguments are wrapped in
- * parentheses, and that a trailing comma is not left behind since those are
- * a syntax error in calls before ES2017.
- */
-export const removeExtraArgumentsFixer = (
-  fixer: TSESLint.RuleFixer,
-  context: TSESLint.RuleContext<string, unknown[]>,
-  func: TSESTree.CallExpression,
-  from: number,
-): TSESLint.RuleFix => {
-  const separator = context.sourceCode.getTokenAfter(
-    from === 0 ? (func.typeArguments ?? func.callee) : func.arguments[from - 1],
-    token => token.value === '(' || token.value === ',',
-  )!;
-
-  return fixer.replaceTextRange(
-    [separator.range[0], func.range[1]],
-    from === 0 ? '()' : ')',
-  );
-};
-
 export const findTopMostCallExpression = (
   node: TSESTree.CallExpression,
 ): TSESTree.CallExpression => {

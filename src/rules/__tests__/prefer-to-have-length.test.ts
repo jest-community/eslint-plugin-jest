@@ -63,8 +63,8 @@ ruleTester.run('prefer-to-have-length', rule, {
       errors: [{ messageId: 'useToHaveLength', column: 22, line: 1 }],
     },
     {
-      code: 'expect(files[/* keep */ "length"]).toBe(1);',
-      output: null,
+      code: 'expect(files[/* comment */ "length"]).toBe(1);',
+      output: 'expect(files).toHaveLength(1);',
       errors: [{ messageId: 'useToHaveLength' }],
     },
     {
@@ -84,7 +84,7 @@ ruleTester.run('prefer-to-have-length', rule, {
     },
     {
       code: 'expect((a || b). length).toEqual(2);',
-      output: 'expect((a || b)).toHaveLength(2);',
+      output: 'expect(a || b).toHaveLength(2);',
       errors: [{ messageId: 'useToHaveLength' }],
     },
     {

@@ -1,12 +1,14 @@
 import { AST_NODE_TYPES, type TSESLint } from '@typescript-eslint/utils';
 import {
   EqualityMatcher,
-  ModifierName,
   createRule,
   getAccessorValue,
   getFirstMatcherArg,
   isBooleanLiteral,
   parseJestFnCall,
+  replaceAccessorFixer,
+  replaceArgumentFixer,
+  updateNotModifierFixer,
 } from './utils';
 
 export default createRule({
@@ -41,7 +43,6 @@ export default createRule({
 
         const {
           arguments: [comparison],
-          range: [, expectCallEnd],
         } = expect;
 
         const { matcher } = jestFnCall;
@@ -58,7 +59,6 @@ export default createRule({
 
         const matcherValue = matcherArg.value;
 
-        const [modifier] = jestFnCall.modifiers;
         const hasNot = jestFnCall.modifiers.some(
           nod => getAccessorValue(nod) === 'not',
         );
@@ -72,33 +72,22 @@ export default createRule({
         const buildFixer =
           (equalityMatcher: string): TSESLint.ReportFixFunction =>
           fixer => {
-            const { sourceCode } = context;
-
-            // preserve the existing modifier if it's not a negation
-            let modifierText =
-              modifier && getAccessorValue(modifier) !== 'not'
-                ? `.${getAccessorValue(modifier)}`
-                : '';
-
-            if (addNotModifier) {
-              modifierText += `.${ModifierName.not}`;
-            }
-
             return [
               // replace the comparison argument with the left-hand side of the comparison
-              fixer.replaceText(
-                comparison,
-                sourceCode.getText(comparison.left),
+              replaceArgumentFixer(fixer, context, comparison, comparison.left),
+              ...updateNotModifierFixer(
+                fixer,
+                context,
+                jestFnCall,
+                addNotModifier,
               ),
-              // replace the current matcher & modifier with the preferred matcher
-              fixer.replaceTextRange(
-                [expectCallEnd, matcher.parent.range[1]],
-                `${modifierText}.${equalityMatcher}`,
-              ),
+              replaceAccessorFixer(fixer, matcher, equalityMatcher),
               // replace the matcher argument with the right-hand side of the comparison
-              fixer.replaceText(
-                matcherArg,
-                sourceCode.getText(comparison.right),
+              replaceArgumentFixer(
+                fixer,
+                context,
+                jestFnCall.args[0],
+                comparison.right,
               ),
             ];
           };

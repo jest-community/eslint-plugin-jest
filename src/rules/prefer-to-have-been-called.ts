@@ -5,6 +5,8 @@ import {
   getFirstMatcherArg,
   parseJestFnCall,
   removeExtraArgumentsFixer,
+  replaceAccessorFixer,
+  updateNotModifierFixer,
 } from './utils';
 
 export default createRule({
@@ -46,7 +48,7 @@ export default createRule({
           return;
         }
 
-        const notModifier = jestFnCall.modifiers.find(
+        const hasNot = jestFnCall.modifiers.some(
           nod => getAccessorValue(nod) === 'not',
         );
 
@@ -57,23 +59,13 @@ export default createRule({
             // the parsed node could be a call chained off the matcher, e.g. `.then()`
             const matcherCall = matcher.parent
               .parent as TSESTree.CallExpression;
-            let replacementMatcher = '.not.toHaveBeenCalled';
-
-            if (notModifier) {
-              replacementMatcher = '.toHaveBeenCalled';
-            }
 
             return [
               // remove all the arguments to the matcher
               removeExtraArgumentsFixer(fixer, context, matcherCall, 0),
-              // replace the current matcher with "(.not).toHaveBeenCalled"
-              fixer.replaceTextRange(
-                [
-                  (notModifier || matcher).parent.object.range[1],
-                  jestFnCall.matcher.parent.range[1],
-                ],
-                replacementMatcher,
-              ),
+              // being called zero times is the opposite of having been called
+              ...updateNotModifierFixer(fixer, context, jestFnCall, !hasNot),
+              replaceAccessorFixer(fixer, matcher, 'toHaveBeenCalled'),
             ];
           },
         });

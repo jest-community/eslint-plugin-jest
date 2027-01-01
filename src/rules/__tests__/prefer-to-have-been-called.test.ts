@@ -27,6 +27,39 @@ ruleTester.run('prefer-to-have-been-called', rule, {
 
   invalid: [
     {
+      code: '(expect(method)).toBeCalledTimes(0);',
+      output: '(expect(method)).not.toHaveBeenCalled();',
+      errors: [{ messageId: 'preferMatcher', column: 18, line: 1 }],
+    },
+    {
+      code: '((expect(method)).not).toBeCalledTimes(0);',
+      output: '((expect(method))).toHaveBeenCalled();',
+      errors: [{ messageId: 'preferMatcher', column: 24, line: 1 }],
+    },
+    {
+      code: 'expect(method)?.not.toBeCalledTimes(0);',
+      output: 'expect(method).toHaveBeenCalled();',
+      errors: [{ messageId: 'preferMatcher', column: 21, line: 1 }],
+    },
+    {
+      code: 'expect(method)[ "not" ].toBeCalledTimes(0);',
+      output: 'expect(method).toHaveBeenCalled();',
+      errors: [{ messageId: 'preferMatcher', column: 25, line: 1 }],
+    },
+    {
+      code: dedent`
+        expect(method)
+          .resolves // comment
+          .toBeCalledTimes(0);
+      `,
+      output: dedent`
+        expect(method)
+          .resolves // comment
+          .not.toHaveBeenCalled();
+      `,
+      errors: [{ messageId: 'preferMatcher', column: 4, line: 3 }],
+    },
+    {
       code: 'expect(method).toBeCalledTimes(0);',
       output: 'expect(method).not.toHaveBeenCalled();',
       errors: [{ messageId: 'preferMatcher', column: 16, line: 1 }],

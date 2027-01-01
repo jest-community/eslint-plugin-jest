@@ -8,6 +8,7 @@ import {
   isFunction,
   isSupportedAccessor,
   replaceAccessorFixer,
+  replaceArgumentFixer,
   usesMutableIdentifier,
   usesOwnThisOrArguments,
 } from './utils';
@@ -71,8 +72,6 @@ export default createRule({
         messageId: 'useMockShorthand',
         data: { replacement },
         fix(fixer) {
-          const { sourceCode } = context;
-
           // there shouldn't be more than one argument, but if there is don't try
           // fixing since we have no idea what to do with the extra arguments
           if (innerArgNode.arguments.length > 1) {
@@ -81,15 +80,17 @@ export default createRule({
 
           return [
             replaceAccessorFixer(fixer, property, replacement),
-            fixer.replaceText(
-              outerArgNode,
-              // the value argument for both Promise methods is optional,
-              // whereas for Jest they're required so use an explicit undefined
-              // if no argument is being passed to the call we're replacing
-              innerArgNode.arguments.length === 1
-                ? sourceCode.getText(innerArgNode.arguments[0])
-                : 'undefined',
-            ),
+            // the value argument for both Promise methods is optional,
+            // whereas for Jest they're required so use an explicit undefined
+            // if no argument is being passed to the call we're replacing
+            innerArgNode.arguments.length === 1
+              ? replaceArgumentFixer(
+                  fixer,
+                  context,
+                  outerArgNode,
+                  innerArgNode.arguments[0],
+                )
+              : fixer.replaceText(outerArgNode, 'undefined'),
           ];
         },
       });
