@@ -24,7 +24,10 @@ export const replaceAccessorFixer = (
 ) => {
   return fixer.replaceText(
     node,
-    node.type === AST_NODE_TYPES.Identifier ? text : `'${text}'`,
+    // brackets always need a string, even if they currently hold an identifier
+    node.parent.type === AST_NODE_TYPES.MemberExpression && node.parent.computed
+      ? `'${text}'`
+      : text,
   );
 };
 
