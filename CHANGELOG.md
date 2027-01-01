@@ -1,3 +1,12 @@
+## [29.18.19](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.18...v29.18.19) (2027-01-01)
+
+### Bug Fixes
+
+* ignore `super` when it would be used as a value ([#2132](https://github.com/jest-community/eslint-plugin-jest/issues/2132)) ([878c4be](https://github.com/jest-community/eslint-plugin-jest/commit/878c4be26bc8afbe62be04b3fb3509d4a161b998))
+* **no-deprecated-functions:** support template literal accessors when fixing ([#2135](https://github.com/jest-community/eslint-plugin-jest/issues/2135)) ([c8cc9bf](https://github.com/jest-community/eslint-plugin-jest/commit/c8cc9bf123a51b83bb4c1f8db61a1ad95b5083f0))
+* **no-done-callback:** support parentheses around arrow function bodies ([#2136](https://github.com/jest-community/eslint-plugin-jest/issues/2136)) ([35fed6f](https://github.com/jest-community/eslint-plugin-jest/commit/35fed6fb05a39529e9287a8616817ac2919b801f))
+* **no-test-prefixes:** preserve accessor style of members ([#2133](https://github.com/jest-community/eslint-plugin-jest/issues/2133)) ([7bc6a24](https://github.com/jest-community/eslint-plugin-jest/commit/7bc6a241bb082780d258873a5d7bfc51bf6ef65c))
+
 ## [29.18.18](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.17...v29.18.18) (2027-01-01)
 
 ### Bug Fixes
