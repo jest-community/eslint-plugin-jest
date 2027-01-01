@@ -1,3 +1,10 @@
+## [29.18.21](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.20...v29.18.21) (2027-01-01)
+
+### Bug Fixes
+
+* **prefer-expect-resolves:** await the whole assertion when `expect` is parenthesised ([#2140](https://github.com/jest-community/eslint-plugin-jest/issues/2140)) ([34b42f7](https://github.com/jest-community/eslint-plugin-jest/commit/34b42f7bd9e6f4ca225ee6f9f70c386d4da25a2c))
+* **prefer-importing-jest-globals:** preserve existing imports when fixing ([#2139](https://github.com/jest-community/eslint-plugin-jest/issues/2139)) ([7862305](https://github.com/jest-community/eslint-plugin-jest/commit/78623051c7b1d2797002efda02ca5206b5b2f273))
+
 ## [29.18.20](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.19...v29.18.20) (2027-01-01)
 
 ### Bug Fixes
