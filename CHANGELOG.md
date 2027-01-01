@@ -1,3 +1,9 @@
+# [29.19.0](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.21...v29.19.0) (2027-01-01)
+
+### Features
+
+* overhaul autofixes to be more consistent and always output valid syntax ([#2141](https://github.com/jest-community/eslint-plugin-jest/issues/2141)) ([822f976](https://github.com/jest-community/eslint-plugin-jest/commit/822f97674e8aaad7750f0f9fe55f26b9e86f13a2))
+
 ## [29.18.21](https://github.com/jest-community/eslint-plugin-jest/compare/v29.18.20...v29.18.21) (2027-01-01)
 
 ### Bug Fixes
