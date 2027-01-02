@@ -1,6 +1,11 @@
+import { TSESLint } from '@typescript-eslint/utils';
 import dedent from 'dedent';
 import rule from '../valid-title';
-import { FlatCompatRuleTester as RuleTester, espreeParser } from './test-utils';
+import {
+  FlatCompatRuleTester as RuleTester,
+  espreeParser,
+  usingFlatConfig,
+} from './test-utils';
 
 const ruleTester = new RuleTester({
   parser: espreeParser,
@@ -1048,6 +1053,77 @@ ruleTester.run('no-accidental-space', rule, {
       `,
       errors: [{ messageId: 'accidentalSpace', column: 6, line: 2 }],
     },
+    {
+      code: "test('foo\\n', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('foo\\x20', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('\\tfoo', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test(' \\u0020\\u{a0}foo \\r\\n', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('\\40foo\\40', () => {})",
+      output: "test('foo', () => {})",
+      parserOptions: { sourceType: 'script' },
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('foo\\ ', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('foo\\\\ ', () => {})",
+      output: "test('foo\\\\', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test(' \\\n foo \\\r\n', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('\\\n foo', () => {})",
+      output: "test('foo', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "test('\\tit\\'s\\n\\x20\\\\n \\u{1f600} 😀\\n', () => {})",
+      output: "test('it\\'s\\n\\x20\\\\n \\u{1f600} 😀', () => {})",
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: 'test(`foo\n`, () => {})',
+      output: 'test(`foo`, () => {})',
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: 'test(` \\tfoo\r\n\\`bar\\``, () => {})',
+      output: 'test(`foo\r\n\\`bar\\``, () => {})',
+      errors: [{ messageId: 'accidentalSpace', column: 6, line: 1 }],
+    },
+    {
+      code: "describe(' ', () => {})",
+      output: null,
+      errors: [{ messageId: 'accidentalSpace', column: 10, line: 1 }],
+    },
+    {
+      code: "describe('\\n', () => {})",
+      output: null,
+      errors: [{ messageId: 'accidentalSpace', column: 10, line: 1 }],
+    },
   ],
 });
 
@@ -1083,6 +1159,19 @@ ruleTester.run('no-duplicate-prefix ft describe', rule, {
       code: 'fdescribe(`describe foo`, function () {})',
       output: 'fdescribe(`foo`, function () {})',
       errors: [{ messageId: 'duplicatePrefix', column: 11, line: 1 }],
+    },
+    {
+      code: "describe('describe foo\\n', function () {})",
+      output: "describe('describe foo', function () {})",
+      errors: [
+        { messageId: 'accidentalSpace', column: 10, line: 1 },
+        { messageId: 'duplicatePrefix', column: 10, line: 1 },
+      ],
+    },
+    {
+      code: "describe('describe', () => {})",
+      output: null,
+      errors: [{ messageId: 'duplicatePrefix', column: 10, line: 1 }],
     },
   ],
 });
@@ -1147,6 +1236,33 @@ ruleTester.run('no-duplicate-prefix ft it', rule, {
     {
       code: 'it("it foos it correctly", function () {})',
       output: 'it("foos it correctly", function () {})',
+      errors: [{ messageId: 'duplicatePrefix', column: 4, line: 1 }],
+    },
+    {
+      code: "it('it\\x20works fine', () => {})",
+      output: "it('works fine', () => {})",
+      errors: [{ messageId: 'duplicatePrefix', column: 4, line: 1 }],
+    },
+    {
+      code: "it('\\x69t works', () => {})",
+      output: "it('works', () => {})",
+      errors: [{ messageId: 'duplicatePrefix', column: 4, line: 1 }],
+    },
+    {
+      code: "it('it \\'works\\'\\n', () => {})",
+      output: "it('\\'works\\'\\n', () => {})",
+      options: [{ ignoreSpaces: true }],
+      errors: [{ messageId: 'duplicatePrefix', column: 4, line: 1 }],
+    },
+    {
+      code: 'it(`it`, () => {})',
+      output: null,
+      errors: [{ messageId: 'duplicatePrefix', column: 4, line: 1 }],
+    },
+    {
+      code: "it('it ', () => {})",
+      output: null,
+      options: [{ ignoreSpaces: true }],
       errors: [{ messageId: 'duplicatePrefix', column: 4, line: 1 }],
     },
   ],
@@ -1215,6 +1331,32 @@ ruleTester.run('no-duplicate-prefix ft nested', rule, {
       errors: [{ messageId: 'duplicatePrefix', column: 6, line: 2 }],
     },
   ],
+});
+
+// RuleTester treats a fix that does not change the code as there being no fix
+it('does not provide a fix when there is nothing to remove', () => {
+  const code = 'describe(`foo\\\n`, () => {})';
+  const linter = new TSESLint.Linter();
+  let messages: TSESLint.Linter.LintMessage[];
+
+  /* istanbul ignore if */
+  if (usingFlatConfig) {
+    messages = linter.verify(code, {
+      plugins: { jest: { rules: { 'valid-title': rule } } },
+      rules: { 'jest/valid-title': 'error' },
+    });
+  } else {
+    linter.defineRule('valid-title', rule);
+    messages = linter.verify(code, {
+      parserOptions: { ecmaVersion: 2017 },
+      rules: { 'valid-title': 'error' },
+    });
+  }
+
+  expect(messages).toEqual([
+    expect.objectContaining({ messageId: 'accidentalSpace' }),
+  ]);
+  expect(messages[0]).not.toHaveProperty('fix');
 });
 
 ruleTester.run('valid-title (each printf checking)', rule, {
