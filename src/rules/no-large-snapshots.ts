@@ -5,8 +5,10 @@ import {
   type TSESTree,
 } from '@typescript-eslint/utils';
 import {
+  type ParsedExpectFnCall,
   createRule,
   getAccessorValue,
+  getFirstMatcherArg,
   isSupportedAccessor,
   parseJestFnCall,
 } from './utils';
@@ -71,6 +73,27 @@ const reportOnViolation = (
   }
 };
 
+const findInlineSnapshot = (
+  jestFnCall: ParsedExpectFnCall,
+): TSESTree.CallExpressionArgument | null => {
+  const [firstArg, secondArg] = jestFnCall.args;
+
+  if (getAccessorValue(jestFnCall.matcher) === 'toMatchInlineSnapshot') {
+    // the snapshot comes after the optional 'propertyMatchers' argument
+    if (secondArg) {
+      return secondArg;
+    }
+
+    if (
+      getFirstMatcherArg(jestFnCall).type === AST_NODE_TYPES.ObjectExpression
+    ) {
+      return null;
+    }
+  }
+
+  return firstArg;
+};
+
 export default createRule<[RuleOptions], MessageId>({
   name: __filename,
   meta: {
@@ -128,10 +151,14 @@ export default createRule<[RuleOptions], MessageId>({
           ].includes(getAccessorValue(jestFnCall.matcher)) &&
           jestFnCall.args.length
         ) {
-          reportOnViolation(context, jestFnCall.args[0], {
-            ...options,
-            maxSize: options.inlineMaxSize ?? options.maxSize,
-          });
+          const snapshot = findInlineSnapshot(jestFnCall);
+
+          if (snapshot) {
+            reportOnViolation(context, snapshot, {
+              ...options,
+              maxSize: options.inlineMaxSize ?? options.maxSize,
+            });
+          }
         }
       },
     };
