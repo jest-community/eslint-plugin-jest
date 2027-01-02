@@ -6,7 +6,9 @@ import {
 } from '@typescript-eslint/utils';
 import {
   type KnownCallExpression,
+  type ParsedExpectFnCall,
   createRule,
+  getAccessorValue,
   getTestCallExpressionsFromDeclaredVariables,
   hasOnlyOneArgument,
   isFunction,
@@ -111,6 +113,14 @@ const isInPromiseCatch = (
   return false;
 };
 
+/**
+ * Checks if the given `expect` call is an asymmetric matcher, such as
+ * `expect.any(String)`, which is a value rather than an assertion
+ */
+const isAsymmetricMatcher = ({ head, members }: ParsedExpectFnCall): boolean =>
+  head.node.parent.type === AST_NODE_TYPES.MemberExpression &&
+  !['assertions', 'hasAssertions'].includes(getAccessorValue(members[0]));
+
 export default createRule({
   name: __filename,
   meta: {
@@ -152,14 +162,15 @@ export default createRule({
         inTestCase = inTestCaseBeforeFunction.pop()!;
       },
       CallExpression(node: TSESTree.CallExpression) {
-        const { type: jestFnCallType } = parseJestFnCall(node, context) ?? {};
+        const jestFnCall = parseJestFnCall(node, context);
 
-        if (jestFnCallType === 'test') {
+        if (jestFnCall?.type === 'test') {
           inTestCase = true;
         }
 
         if (
-          jestFnCallType === 'expect' &&
+          jestFnCall?.type === 'expect' &&
+          !isAsymmetricMatcher(jestFnCall) &&
           ((inTestCase && conditionalDepth > 0) ||
             isInPromiseCatch(node, context))
         ) {
