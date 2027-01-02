@@ -29,6 +29,18 @@ ruleTester.run('no-commented-out-tests', rule, {
     'testSomething()',
     '// latest(dates)',
     '// TODO: unify with Git implementation from Shipit (?)',
+    dedent`
+      // The cache is only valid when the file that belongs to
+      // it (here: .yarn-integrity) exists
+    `,
+    '// test (verifying select-on-focus).',
+    '// it (`?add=1`) rather than its own button',
+    dedent`
+      /*
+       The page remembers who opened
+       it (for example "foo", or "bar")
+      */
+    `,
     '#!/usr/bin/env node',
     dedent`
       import { pending } from "actions"
@@ -134,6 +146,14 @@ ruleTester.run('no-commented-out-tests', rule, {
           )
         */
       `,
+      errors: [{ messageId: 'commentedTests', column: 1, line: 1 }],
+    },
+    {
+      code: '// it ("foo", function () {})',
+      errors: [{ messageId: 'commentedTests', column: 1, line: 1 }],
+    },
+    {
+      code: '// test.skip (`foo ${bar}`, function () {})',
       errors: [{ messageId: 'commentedTests', column: 1, line: 1 }],
     },
     {
