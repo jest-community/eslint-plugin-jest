@@ -32,18 +32,42 @@ const doesBinaryExpressionContainStringNode = (
   return isStringNode(binaryExp.left);
 };
 
-const quoteStringValue = (node: StringNode): string =>
-  node.type === AST_NODE_TYPES.TemplateLiteral
-    ? `\`${node.quasis[0].value.raw}\``
-    : node.raw;
+const lineContinuations = /(?:\\(?:\r\n|[\n\r\u2028\u2029]))*/u.source;
+const escapeSequence = /\\(?:u\{[^}]+\}|u.{4}|x..|[0-3]?[0-7]{1,2}|[^])/u
+  .source;
 
-const replaceTitleFixer = (
+// matches each character of a string as it is written in the source, along with
+// any line continuations next to it since those are not part of the actual value
+const sourceCharacterRegexp = new RegExp(
+  `${lineContinuations}(?:${escapeSequence}|\\r\\n|[^])${lineContinuations}`,
+  'gu',
+);
+
+/**
+ * Creates a fix that removes the given number of characters from the start and
+ * end of the title, leaving the rest of it as it is written in the source
+ */
+const trimTitleFixer = (
+  context: TSESLint.RuleContext<string, unknown[]>,
   node: StringNode,
-  text: string,
-): TSESLint.RuleFix | null =>
-  // the title might not have anything that we can remove, such as when it is
-  // just the prefix or the space is escaped, so don't provide a no-op fix
-  text === quoteStringValue(node) ? null : { range: node.range, text };
+  fromStart: number,
+  fromEnd: number,
+): TSESLint.RuleFix | null => {
+  const characters = context.sourceCode
+    .getText(node)
+    .slice(1, -1)
+    .match(sourceCharacterRegexp)!;
+  const text = characters
+    .slice(fromStart, characters.length - fromEnd)
+    .join('');
+
+  // don't provide a fix if it would change nothing, or leave the title empty
+  if (!text || fromStart + fromEnd === 0) {
+    return null;
+  }
+
+  return { range: [node.range[0] + 1, node.range[1] - 1], text };
+};
 
 const compileMatcherPattern = (
   matcherMaybeWithMessage: MatcherAndMessage | string,
@@ -314,13 +338,20 @@ export default createRule<[Options], MessageIds>({
           context.report({
             messageId: 'accidentalSpace',
             node: argument,
-            fix: () =>
-              replaceTitleFixer(
+            fix() {
+              // the title of a template literal is its raw value
+              const value =
+                argument.type === AST_NODE_TYPES.TemplateLiteral
+                  ? argument.quasis[0].value.cooked
+                  : argument.value;
+
+              return trimTitleFixer(
+                context,
                 argument,
-                quoteStringValue(argument)
-                  .replace(/^([`'"]) +?/u, '$1')
-                  .replace(/ +?([`'"])$/u, '$1'),
-              ),
+                value.length - value.trimStart().length,
+                value.length - value.trimEnd().length,
+              );
+            },
           });
         }
 
@@ -332,10 +363,7 @@ export default createRule<[Options], MessageIds>({
             messageId: 'duplicatePrefix',
             node: argument,
             fix: () =>
-              replaceTitleFixer(
-                argument,
-                quoteStringValue(argument).replace(/^([`'"]).+? /u, '$1'),
-              ),
+              trimTitleFixer(context, argument, firstWord.length + 1, 0),
           });
         }
 
