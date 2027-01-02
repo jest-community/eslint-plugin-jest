@@ -27,6 +27,11 @@ const generateExpectInlineSnapsCode = (
   matcher: 'toMatchInlineSnapshot' | 'toThrowErrorMatchingInlineSnapshot',
 ) => `expect(something).${matcher}(${generateSnapshotLines(lines)});`;
 
+const longPropertyMatchers = `{\n${Array.from(
+  { length: 51 },
+  (_, index) => `  prop${index}: expect.any(Number),\n`,
+).join('')}}`;
+
 ruleTester.run('no-large-snapshots', rule, {
   valid: [
     'expect(something)',
@@ -36,6 +41,19 @@ ruleTester.run('no-large-snapshots', rule, {
     {
       filename: 'mock.js',
       code: generateExpectInlineSnapsCode(2, 'toMatchInlineSnapshot'),
+    },
+    {
+      filename: 'mock.js',
+      code: `expect(something).toMatchInlineSnapshot(${longPropertyMatchers}, ${generateSnapshotLines(2)});`,
+    },
+    {
+      filename: 'mock.js',
+      code: `expect(something).toMatchInlineSnapshot(${longPropertyMatchers});`,
+    },
+    {
+      filename: 'mock.ts',
+      code: `expect(something).toMatchInlineSnapshot(${longPropertyMatchers} as Matchers);`,
+      parser: require.resolve('@typescript-eslint/parser'),
     },
     {
       filename: 'mock.js',
@@ -116,6 +134,22 @@ ruleTester.run('no-large-snapshots', rule, {
         {
           messageId: 'tooLongSnapshots',
           data: { lineLimit: 50, lineCount: 51 },
+        },
+      ],
+    },
+    {
+      filename: 'mock.js',
+      code: dedent`
+        expect(something).toMatchInlineSnapshot(
+          { id: expect.any(Number) },
+          ${generateSnapshotLines(50)}
+        );
+      `,
+      errors: [
+        {
+          messageId: 'tooLongSnapshots',
+          data: { lineLimit: 50, lineCount: 51 },
+          line: 3,
         },
       ],
     },
