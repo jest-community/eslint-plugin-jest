@@ -1,4 +1,3 @@
-import type { TSESTree } from '@typescript-eslint/utils';
 import { createRule, isTypeOfJestFnCall, parseJestFnCall } from './utils';
 
 const messages = {
@@ -82,7 +81,7 @@ export default createRule<
           }
         }
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         if (isTypeOfJestFnCall(node, context, ['describe'])) {
           numberOfDescribeBlocks--;
         }

@@ -36,6 +36,7 @@ The following patterns are considered warnings:
 ```js
 Date.now = jest.fn();
 Date.now = jest.fn(() => 10);
+window.matchMedia ??= jest.fn();
 ```
 
 These patterns would not be considered warnings:

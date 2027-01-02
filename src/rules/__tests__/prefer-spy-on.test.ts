@@ -215,6 +215,24 @@ ruleTester.run('prefer-spy-on', rule, {
       ],
     },
     {
+      code: 'window.matchMedia ??= jest.fn()',
+      output: null,
+      parserOptions: { ecmaVersion: 2021 },
+      errors: [{ messageId: 'noConditionalMock', column: 1, line: 1 }],
+    },
+    {
+      code: 'window.matchMedia ||= jest.fn().mockReturnValue({})',
+      output: null,
+      parserOptions: { ecmaVersion: 2021 },
+      errors: [{ messageId: 'noConditionalMock', column: 1, line: 1 }],
+    },
+    {
+      code: 'window.matchMedia &&= jest.fn()',
+      output: null,
+      parserOptions: { ecmaVersion: 2021 },
+      errors: [{ messageId: 'noConditionalMock', column: 1, line: 1 }],
+    },
+    {
       code: '(window as any).fetch = jest.fn()',
       output: "jest.spyOn(window as any, 'fetch').mockImplementation()",
       parser: require.resolve('@typescript-eslint/parser'),

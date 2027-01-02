@@ -36,16 +36,14 @@ const getBlockType = (
   if (isFunction(func)) {
     const expr = func.parent;
 
-    // arrow function or function expr
-    if (expr.type === AST_NODE_TYPES.VariableDeclarator) {
+    // a function that is not an argument or callee of a call is a helper,
+    // such as a variable, an object or class method, or an assignment
+    if (expr.type !== AST_NODE_TYPES.CallExpression) {
       return 'function';
     }
 
-    // if it's not a variable, it will be callExpr, we only care about describe
-    if (
-      expr.type === AST_NODE_TYPES.CallExpression &&
-      isTypeOfJestFnCall(expr, context, ['describe'])
-    ) {
+    // we only care about describe
+    if (isTypeOfJestFnCall(expr, context, ['describe'])) {
       return 'describe';
     }
   }
@@ -134,7 +132,7 @@ export default createRule<
           callStackDepths.set(node, depth);
         }
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         const depth = callStackDepths.get(node);
 
         if (depth !== undefined) {
@@ -149,7 +147,7 @@ export default createRule<
           callStack.push(blockType);
         }
       },
-      'BlockStatement:exit'(statement: TSESTree.BlockStatement) {
+      'BlockStatement:exit'(statement) {
         if (
           callStack[callStack.length - 1] === getBlockType(statement, context)
         ) {
@@ -162,8 +160,9 @@ export default createRule<
           callStack.push('arrow');
         }
       },
-      'ArrowFunctionExpression:exit'() {
-        if (callStack[callStack.length - 1] === 'arrow') {
+      'ArrowFunctionExpression:exit'(node) {
+        // only arrow functions that were pushed on entry should be popped
+        if (node.parent.type !== AST_NODE_TYPES.CallExpression) {
           callStack.pop();
         }
       },

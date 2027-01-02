@@ -18,6 +18,13 @@ ruleTester.run('no-standalone-expect', rule, {
     'describe("a test", () => { const func = () => { expect(1).toBe(1); }; });',
     'describe("a test", () => { function func() { expect(1).toBe(1); }; });',
     'describe("a test", () => { const func = function(){ expect(1).toBe(1); }; });',
+    'describe("a test", () => { const helpers = { check() { expect(1).toBe(1); } }; });',
+    'describe("a test", () => { const helpers = { check: function() { expect(1).toBe(1); } }; });',
+    'describe("a test", () => { class Helper { check() { expect(1).toBe(1); } } });',
+    'describe("a test", () => { let func; func = function() { expect(1).toBe(1); }; });',
+    'describe("a test", () => { const helpers = { check: () => { [1].map(() => 1); expect(1).toBe(1); } }; });',
+    'describe("a test", () => { const func = xs => xs.map(x => x.id).forEach(id => expect(id).toBe(1)); });',
+    'const func = xs => xs.map(x => x.id).forEach(id => expect(id).toBe(1));',
     'it("an it", () => expect(1).toBe(1))',
     'const func = function(){ expect(1).toBe(1); };',
     'const func = () => expect(1).toBe(1);',
@@ -158,6 +165,18 @@ ruleTester.run('no-standalone-expect', rule, {
     {
       code: 'describe("a test", () => { const func = () => { expect(1).toBe(1); }; expect(1).toBe(1); });',
       errors: [{ endColumn: 88, column: 71, messageId: 'unexpectedExpect' }],
+    },
+    {
+      code: 'describe("a test", () => { const helpers = { check() { expect(1).toBe(1); } }; expect(1).toBe(1); });',
+      errors: [{ endColumn: 97, column: 80, messageId: 'unexpectedExpect' }],
+    },
+    {
+      code: 'describe("a test", () => { [1].forEach(function() { expect(1).toBe(1); }); });',
+      errors: [{ endColumn: 70, column: 53, messageId: 'unexpectedExpect' }],
+    },
+    {
+      code: 'describe("a test", () => { (function() { expect(1).toBe(1); })(); });',
+      errors: [{ endColumn: 59, column: 42, messageId: 'unexpectedExpect' }],
     },
     {
       code: 'describe("a test", () => {  it(() => { expect(1).toBe(1); }); expect(1).toBe(1); });',

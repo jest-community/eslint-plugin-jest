@@ -1,3 +1,5 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import os from 'os';
 import path from 'path';
 import { TSESLint } from '@typescript-eslint/utils';
 import dedent from 'dedent';
@@ -464,22 +466,88 @@ ruleTester.run('valid-mock-module-path', rule, {
   ],
 });
 
+describe('workspace package resolution', () => {
+  const workspace = mkdtempSync(path.join(os.tmpdir(), 'eslint-plugin-jest-'));
+  const packageName = 'valid-mock-module-path-workspace-fixture';
+  const packageDir = path.join(workspace, 'node_modules', packageName);
+  const code = `jest.mock('${packageName}')`;
+
+  beforeAll(() => {
+    mkdirSync(packageDir, { recursive: true });
+    writeFileSync(path.join(packageDir, 'index.js'), '');
+    writeFileSync(
+      path.join(workspace, 'package.json'),
+      JSON.stringify({ imports: { '#fixture': packageName } }),
+    );
+  });
+
+  afterAll(() => {
+    rmSync(workspace, { recursive: true, force: true });
+  });
+
+  it('resolves from the linter cwd without a filename', () => {
+    const linter = new TSESLint.Linter({ cwd: workspace });
+
+    /* istanbul ignore if */
+    if (usingFlatConfig) {
+      expect(
+        linter.verify(code, {
+          plugins: { jest: { rules: { 'valid-mock-module-path': rule } } },
+          rules: { 'jest/valid-mock-module-path': 'error' },
+        }),
+      ).toEqual([]);
+
+      return;
+    }
+
+    linter.defineRule('valid-mock-module-path', rule);
+    expect(
+      linter.verify(code, { rules: { 'valid-mock-module-path': 'error' } }),
+    ).toEqual([]);
+  });
+
+  ruleTester.run('valid-mock-module-path', rule, {
+    valid: [
+      { filename: path.join(workspace, 'example.test.js'), code },
+      {
+        filename: path.join(workspace, 'example.test.js'),
+        code: 'jest.mock("#fixture")',
+      },
+    ],
+    invalid: [
+      {
+        filename: __filename,
+        code,
+        errors: [{ messageId: 'invalidMockModulePath' }],
+      },
+    ],
+  });
+});
+
 const mockUnexpectedError = () => {
   jest.resetModules();
 
-  jest.doMock('path', () => ({
-    ...jest.requireActual('path'),
-    resolve() {
-      throw new (class extends Error {
-        public code;
+  jest.doMock('path', () => {
+    const actualPath = jest.requireActual<typeof path>('path');
 
-        constructor(message?: string) {
-          super(message);
-          this.code = 'VERY_UNEXPECTED_OS_ERROR';
+    return {
+      ...actualPath,
+      resolve(...segments: string[]) {
+        if (segments.at(-1) !== './fixtures/module') {
+          return actualPath.resolve(...segments);
         }
-      })();
-    },
-  }));
+
+        throw new (class extends Error {
+          public code;
+
+          constructor(message?: string) {
+            super(message);
+            this.code = 'VERY_UNEXPECTED_OS_ERROR';
+          }
+        })();
+      },
+    };
+  });
 
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   return require('../valid-mock-module-path').default;

@@ -34,6 +34,9 @@ export default createRule({
   create(context, [{ max }]) {
     let count = 0;
 
+    // function declarations can be nested, including within test cases
+    const countBeforeFunction: number[] = [];
+
     const maybeResetCount = (node: FunctionExpression) => {
       const isTestFn =
         node.parent.type !== AST_NODE_TYPES.CallExpression ||
@@ -45,6 +48,13 @@ export default createRule({
     };
 
     return {
+      FunctionDeclaration() {
+        countBeforeFunction.push(count);
+        count = 0;
+      },
+      'FunctionDeclaration:exit'() {
+        count = countBeforeFunction.pop()!;
+      },
       FunctionExpression: maybeResetCount,
       'FunctionExpression:exit': maybeResetCount,
       ArrowFunctionExpression: maybeResetCount,

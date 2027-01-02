@@ -1,4 +1,5 @@
 import { statSync } from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils';
 import {
@@ -8,6 +9,14 @@ import {
   isSupportedAccessor,
   isTypeOfJestFnCall,
 } from './utils';
+
+const unresolvableErrorCodes = [
+  'MODULE_NOT_FOUND',
+  'ERR_PACKAGE_PATH_NOT_EXPORTED',
+  'ERR_PACKAGE_IMPORT_NOT_DEFINED',
+  // thrown for `#/` specifiers on versions of Node that don't support them
+  'ERR_INVALID_MODULE_SPECIFIER',
+];
 
 function hasModulePath(
   modulePath: string,
@@ -26,25 +35,25 @@ function hasModulePath(
 
 function resolvesModule(
   moduleName: string,
-  basedir: string,
+  filename: string,
   extensions: readonly string[],
   mapped = false,
 ): boolean {
   try {
     if (moduleName.startsWith('.') || (mapped && path.isAbsolute(moduleName))) {
-      return hasModulePath(path.resolve(basedir, moduleName), extensions);
+      return hasModulePath(
+        path.resolve(path.dirname(filename), moduleName),
+        extensions,
+      );
     }
 
-    require.resolve(moduleName, mapped ? { paths: [basedir] } : undefined);
+    createRequire(filename).resolve(moduleName);
 
     return true;
   } catch (err: unknown) {
     const { code } = err as { code: string };
 
-    if (
-      code !== 'MODULE_NOT_FOUND' &&
-      code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED'
-    ) {
+    if (!unresolvableErrorCodes.includes(code)) {
       throw new Error(
         `Error when trying to validate mock module path from \`jest.mock\`: ${err}`,
       );
@@ -130,7 +139,7 @@ export default createRule<
         ),
       }),
     );
-    const basedir = path.dirname(context.filename);
+    const filename = path.resolve(context.cwd, context.filename);
 
     function moduleExists(moduleName: string): boolean {
       for (const { pattern, targets } of mappings) {
@@ -144,12 +153,12 @@ export default createRule<
               (_, index) => match[Number(index)] || '',
             );
 
-            return resolvesModule(mapped, basedir, moduleFileExtensions, true);
+            return resolvesModule(mapped, filename, moduleFileExtensions, true);
           });
         }
       }
 
-      return resolvesModule(moduleName, basedir, moduleFileExtensions);
+      return resolvesModule(moduleName, filename, moduleFileExtensions);
     }
 
     return {

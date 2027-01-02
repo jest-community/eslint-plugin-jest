@@ -123,7 +123,7 @@ export default createRule<
       CallExpression(node: TSESTree.CallExpression) {
         const jestFnCall = parseJestFnCall(node, context);
 
-        if (!jestFnCall || !hasStringAsFirstArgument(node)) {
+        if (!jestFnCall) {
           return;
         }
 
@@ -134,6 +134,10 @@ export default createRule<
             return;
           }
         } else if (jestFnCall.type !== 'test') {
+          return;
+        }
+
+        if (!hasStringAsFirstArgument(node)) {
           return;
         }
 
@@ -187,7 +191,7 @@ export default createRule<
           },
         });
       },
-      'CallExpression:exit'(node: TSESTree.CallExpression) {
+      'CallExpression:exit'(node) {
         if (isTypeOfJestFnCall(node, context, ['describe'])) {
           numberOfDescribeBlocks--;
         }

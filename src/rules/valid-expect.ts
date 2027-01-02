@@ -141,9 +141,6 @@ const isAcceptableReturnNode = (
   ].includes(node.type);
 };
 
-const promiseArrayExceptionKey = ({ start, end }: TSESTree.SourceLocation) =>
-  `${start.line}:${start.column}-${end.line}:${end.column}`;
-
 interface Options {
   alwaysAwait?: boolean;
   asyncMatchers?: string[];
@@ -225,7 +222,6 @@ export default createRule<[Options], MessageIds>({
     ],
   ) {
     // Context state
-    const arrayExceptions = new Set<string>();
     const descriptors: Array<{
       node: TSESTree.Node;
       messageId: Extract<
@@ -233,19 +229,6 @@ export default createRule<[Options], MessageIds>({
         'asyncMustBeAwaited' | 'promisesWithAsyncAssertionsMustBeAwaited'
       >;
     }> = [];
-
-    const pushPromiseArrayException = (loc: TSESTree.SourceLocation) =>
-      arrayExceptions.add(promiseArrayExceptionKey(loc));
-
-    /**
-     * Promise method that accepts an array of promises,
-     * (eg. Promise.all), will throw warnings for the each
-     * unawaited or non-returned promise. To avoid throwing
-     * multiple warnings, we check if there is a warning in
-     * the given location.
-     */
-    const promiseArrayExceptionExists = (loc: TSESTree.SourceLocation) =>
-      arrayExceptions.has(promiseArrayExceptionKey(loc));
 
     /**
      * An assertion can also be stored in a variable that is awaited or returned
@@ -393,12 +376,6 @@ export default createRule<[Options], MessageIds>({
           return;
         }
         /**
-         * If parent node is an array expression, we'll report the warning,
-         * for the array object, not for each individual assertion.
-         */
-        const isParentArrayExpression =
-          parentNode.parent.type === AST_NODE_TYPES.ArrayExpression;
-        /**
          * An async assertion can be chained with `then`, `catch` or `finally` statements.
          * In that case our target CallExpression node is the one with
          * the last `then`, `catch` or `finally` statement.
@@ -409,10 +386,10 @@ export default createRule<[Options], MessageIds>({
 
         if (
           finalNode.parent &&
-          // If node is not awaited or returned
           !isAwaitedOrReturned(finalNode.parent) &&
-          // if we didn't warn user already
-          !promiseArrayExceptionExists(finalNode.loc)
+          // multiple assertions can resolve to the same promise, e.g. `Promise.all([...])`
+          // or `.then(() => expect(...).resolves...)`, which should only be reported once
+          !descriptors.some(({ node }) => node === finalNode)
         ) {
           descriptors.push({
             node: finalNode,
@@ -421,9 +398,6 @@ export default createRule<[Options], MessageIds>({
                 ? 'asyncMustBeAwaited'
                 : 'promisesWithAsyncAssertionsMustBeAwaited',
           });
-        }
-        if (isParentArrayExpression) {
-          pushPromiseArrayException(finalNode.loc);
         }
       },
       'Program:exit'() {
@@ -466,11 +440,12 @@ export default createRule<[Options], MessageIds>({
                   : null;
 
               if (alwaysAwait && returnStatement) {
-                const sourceCodeText =
-                  context.sourceCode.getText(returnStatement);
-                const replacedText = sourceCodeText.replace('return', 'await');
-
-                fixes.push(fixer.replaceText(returnStatement, replacedText));
+                fixes.push(
+                  fixer.replaceText(
+                    context.sourceCode.getFirstToken(returnStatement)!,
+                    'await',
+                  ),
+                );
               } else {
                 fixes.push(fixer.insertTextBefore(node, 'await '));
               }
