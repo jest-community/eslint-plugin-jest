@@ -1,6 +1,7 @@
 import {
   AST_NODE_TYPES,
   type JSONSchema,
+  type TSESLint,
   type TSESTree,
 } from '@typescript-eslint/utils';
 import {
@@ -35,6 +36,14 @@ const quoteStringValue = (node: StringNode): string =>
   node.type === AST_NODE_TYPES.TemplateLiteral
     ? `\`${node.quasis[0].value.raw}\``
     : node.raw;
+
+const replaceTitleFixer = (
+  node: StringNode,
+  text: string,
+): TSESLint.RuleFix | null =>
+  // the title might not have anything that we can remove, such as when it is
+  // just the prefix or the space is escaped, so don't provide a no-op fix
+  text === quoteStringValue(node) ? null : { range: node.range, text };
 
 const compileMatcherPattern = (
   matcherMaybeWithMessage: MatcherAndMessage | string,
@@ -305,8 +314,8 @@ export default createRule<[Options], MessageIds>({
           context.report({
             messageId: 'accidentalSpace',
             node: argument,
-            fix: fixer =>
-              fixer.replaceText(
+            fix: () =>
+              replaceTitleFixer(
                 argument,
                 quoteStringValue(argument)
                   .replace(/^([`'"]) +?/u, '$1')
@@ -322,8 +331,8 @@ export default createRule<[Options], MessageIds>({
           context.report({
             messageId: 'duplicatePrefix',
             node: argument,
-            fix: fixer =>
-              fixer.replaceText(
+            fix: () =>
+              replaceTitleFixer(
                 argument,
                 quoteStringValue(argument).replace(/^([`'"]).+? /u, '$1'),
               ),

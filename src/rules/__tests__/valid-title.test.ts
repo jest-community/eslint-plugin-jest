@@ -1,6 +1,11 @@
+import { TSESLint } from '@typescript-eslint/utils';
 import dedent from 'dedent';
 import rule from '../valid-title';
-import { FlatCompatRuleTester as RuleTester, espreeParser } from './test-utils';
+import {
+  FlatCompatRuleTester as RuleTester,
+  espreeParser,
+  usingFlatConfig,
+} from './test-utils';
 
 const ruleTester = new RuleTester({
   parser: espreeParser,
@@ -1048,6 +1053,11 @@ ruleTester.run('no-accidental-space', rule, {
       `,
       errors: [{ messageId: 'accidentalSpace', column: 6, line: 2 }],
     },
+    {
+      code: "describe(' foo\\n', function () {})",
+      output: "describe('foo\\n', function () {})",
+      errors: [{ messageId: 'accidentalSpace', column: 10, line: 1 }],
+    },
   ],
 });
 
@@ -1083,6 +1093,14 @@ ruleTester.run('no-duplicate-prefix ft describe', rule, {
       code: 'fdescribe(`describe foo`, function () {})',
       output: 'fdescribe(`foo`, function () {})',
       errors: [{ messageId: 'duplicatePrefix', column: 11, line: 1 }],
+    },
+    {
+      code: "describe('describe foo\\n', function () {})",
+      output: "describe('foo\\n', function () {})",
+      errors: [
+        { messageId: 'accidentalSpace', column: 10, line: 1 },
+        { messageId: 'duplicatePrefix', column: 10, line: 1 },
+      ],
     },
   ],
 });
@@ -1215,6 +1233,39 @@ ruleTester.run('no-duplicate-prefix ft nested', rule, {
       errors: [{ messageId: 'duplicatePrefix', column: 6, line: 2 }],
     },
   ],
+});
+
+// RuleTester treats a fix that does not change the code as there being no fix
+describe('when the title cannot be fixed', () => {
+  it.each([
+    ["describe('foo\\n', () => {})", 'accidentalSpace'],
+    ["describe('foo\\x20', () => {})", 'accidentalSpace'],
+    ["describe('\\tfoo', () => {})", 'accidentalSpace'],
+    ['describe(`foo\n`, () => {})', 'accidentalSpace'],
+    ["describe('describe', () => {})", 'duplicatePrefix'],
+    ['it(`it`, () => {})', 'duplicatePrefix'],
+    ["it('it\\x20works', () => {})", 'duplicatePrefix'],
+  ])('reports %j without a fix', (code, messageId) => {
+    const linter = new TSESLint.Linter();
+    let messages: TSESLint.Linter.LintMessage[];
+
+    /* istanbul ignore if */
+    if (usingFlatConfig) {
+      messages = linter.verify(code, {
+        plugins: { jest: { rules: { 'valid-title': rule } } },
+        rules: { 'jest/valid-title': 'error' },
+      });
+    } else {
+      linter.defineRule('valid-title', rule);
+      messages = linter.verify(code, {
+        parserOptions: { ecmaVersion: 2017 },
+        rules: { 'valid-title': 'error' },
+      });
+    }
+
+    expect(messages).toEqual([expect.objectContaining({ messageId })]);
+    expect(messages[0]).not.toHaveProperty('fix');
+  });
 });
 
 ruleTester.run('valid-title (each printf checking)', rule, {
