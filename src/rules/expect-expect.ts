@@ -84,6 +84,10 @@ export default createRule<
   ) {
     const unchecked: TSESTree.CallExpression[] = [];
 
+    // tests which are passed a function declaration that has an assertion, as
+    // the declaration can come before the tests
+    const checked = new Set<TSESTree.CallExpression>();
+
     function checkCallExpressionUsed(nodes: TSESTree.Node[]) {
       for (const node of nodes) {
         const index =
@@ -100,7 +104,7 @@ export default createRule<
               context,
             );
 
-          checkCallExpressionUsed(testCallExpressions);
+          testCallExpressions.forEach(call => checked.add(call));
         }
 
         if (index !== -1) {
@@ -132,9 +136,11 @@ export default createRule<
         }
       },
       'Program:exit'() {
-        unchecked.forEach(node =>
-          context.report({ messageId: 'noAssertions', node: node.callee }),
-        );
+        unchecked
+          .filter(node => !checked.has(node))
+          .forEach(node =>
+            context.report({ messageId: 'noAssertions', node: node.callee }),
+          );
       },
     };
   },

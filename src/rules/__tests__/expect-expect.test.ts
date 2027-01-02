@@ -18,6 +18,25 @@ ruleTester.run('expect-expect', rule, {
     'test("should pass", () => expect(true).toBeDefined())',
     'it("should pass", () => somePromise().then(() => expect(true).toBeDefined()))',
     'it("should pass", myTest); function myTest() { expect(true).toBeDefined() }',
+    'function myTest() { expect(true).toBeDefined() } it("should pass", myTest);',
+    dedent`
+      describe('foo', () => {
+        function myTest(value) {
+          expect(value).toBeDefined();
+        }
+
+        it.each([1, 2])('should pass with %s', myTest);
+      });
+    `,
+    dedent`
+      it('should pass', myTest);
+      it('should pass, too', myTest);
+      it('should also pass', myTest);
+
+      function myTest() {
+        expect(true).toBeDefined();
+      }
+    `,
     {
       code: dedent`
         test('should pass', () => {
@@ -98,6 +117,19 @@ ruleTester.run('expect-expect', rule, {
           endColumn: 3,
         },
       ],
+    },
+    {
+      code: dedent`
+        function myTest() {
+          expect(true).toBeDefined();
+        }
+
+        function myOtherTest() {}
+
+        it('should pass', myTest);
+        it('should fail', myOtherTest);
+      `,
+      errors: [{ messageId: 'noAssertions', line: 8, column: 1 }],
     },
     {
       code: 'it("should fail", myTest); function myTest() {}',
