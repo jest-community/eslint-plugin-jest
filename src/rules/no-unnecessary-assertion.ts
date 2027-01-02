@@ -89,7 +89,7 @@ export default createRule<Options, MessageIds>({
             ? TypeFlags.NumberLike
             : matcherName === 'toBeNull'
               ? TypeFlags.Null
-              : TypeFlags.Undefined;
+              : TypeFlags.Undefined | TypeFlags.Void;
 
         if (canBe(services.getTypeAtLocation(argument), desiredType)) {
           return;

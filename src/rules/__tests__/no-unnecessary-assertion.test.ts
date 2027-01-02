@@ -160,6 +160,22 @@ const generateValidCases = (
         await expect(mx()).rejects.not.${matcher}();
       });
     `,
+    ...(thing === 'undefined'
+      ? [
+          dedent`
+            declare function mx(): void;
+
+            expect(mx()).${matcher}();
+            expect(mx()).not.${matcher}();
+          `,
+          dedent`
+            declare function mx(): string | void;
+
+            expect(mx()).${matcher}();
+            expect(mx()).not.${matcher}();
+          `,
+        ]
+      : []),
   ];
 };
 
@@ -526,7 +542,29 @@ const generateInvalidCases = (
 
 ruleTester.run('no-unnecessary-assertion (toBeNull)', requireRule(false), {
   valid: withFixtureFilename(generateValidCases('toBeNull', 'null')),
-  invalid: withFixtureFilename(generateInvalidCases('toBeNull', 'null')),
+  invalid: withFixtureFilename([
+    ...generateInvalidCases('toBeNull', 'null'),
+    {
+      code: dedent`
+        declare function mx(): string | void;
+
+        expect(mx()).toBeNull();
+        expect(mx()).not.toBeNull();
+      `,
+      errors: [
+        {
+          messageId: 'unnecessaryAssertion',
+          data: { thing: 'null' },
+          line: 3,
+        },
+        {
+          messageId: 'unnecessaryAssertion',
+          data: { thing: 'null' },
+          line: 4,
+        },
+      ],
+    },
+  ]),
 });
 
 ruleTester.run('no-unnecessary-assertion (toBeDefined)', requireRule(false), {
