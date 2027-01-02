@@ -638,6 +638,76 @@ ruleTester.run('catch conditions', rule, {
   ],
 });
 
+ruleTester.run('asymmetric matchers', rule, {
+  valid: [
+    dedent`
+      it('foo', () => {
+        expect(body).toEqual({ id: isNew ? expect.any(String) : id });
+      });
+    `,
+    {
+      code: dedent`
+        it('foo', () => {
+          expect(body).toEqual({ id: id ?? expect.any(String) });
+        });
+      `,
+      parserOptions: { ecmaVersion: 2020 },
+    },
+    dedent`
+      it('foo', () => {
+        expect(fn).toHaveBeenCalledWith(
+          hasFoo
+            ? expect.arrayContaining(['foo'])
+            : expect.not.arrayContaining(['foo'])
+        );
+      });
+    `,
+    dedent`
+      it('foo', () => {
+        let id = expect.any(String);
+
+        if (isNumber) {
+          id = expect.any(Number);
+        }
+
+        expect(body).toEqual({ id });
+      });
+    `,
+    dedent`
+      it('foo', async () => {
+        await save(expect.anything()).catch(() => expect.anything());
+      });
+    `,
+  ],
+  invalid: [
+    {
+      code: dedent`
+        it('foo', () => {
+          if (isNew) {
+            expect(body).toEqual({ id: expect.any(String) });
+          }
+        });
+      `,
+      errors: [{ messageId: 'conditionalExpect', line: 3, column: 5 }],
+    },
+    {
+      code: dedent`
+        it('foo', () => {
+          if (isNew) {
+            expect.assertions(1);
+          } else {
+            expect.hasAssertions();
+          }
+        });
+      `,
+      errors: [
+        { messageId: 'conditionalExpect', line: 3, column: 5 },
+        { messageId: 'conditionalExpect', line: 5, column: 5 },
+      ],
+    },
+  ],
+});
+
 ruleTester.run('promises', rule, {
   valid: [
     `
